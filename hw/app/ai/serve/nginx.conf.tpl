@@ -44,7 +44,7 @@ http {
             proxy_send_timeout 60s;
             proxy_read_timeout 90s;
             proxy_next_upstream error timeout non_idempotent;
-            proxy_next_upstream_tries 2;
+            proxy_next_upstream_tries 0;   # 0 = ลองได้ทุก upstream (บทเรียนจากข้อ A: tries 2 ทำให้ได้ 502 เมื่อลองแต่ upstream ที่ตาย)
         }
 
         location / { return 404 '{"detail":"not found"}\n'; }
