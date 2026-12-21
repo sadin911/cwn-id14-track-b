@@ -25,3 +25,23 @@
 - cluster.sh + eval.py + loadgen.py (stream) + failover ใน container nginx:1.27 กับ fake_vllm.py: request_id ทุกคำขอพบในล็อก · เวลาต่างจาก `$msec` ≤ 5 ms · failover ช่วง 40–90 วินาที error = 0 · ไม่มี key → 401
 - เว็บ `AI_MODE=gpu` กับภาพใบแจ้งหนี้จริง 6 ใบผ่าน NGINX → `/v1/chat/completions` (mock ตอบแบบ vLLM): สถานะถูกทุกกติกา · logprobs มาจาก token ของ gross
 - ยังไม่ได้ซ้อม: vLLM จริงบน CUDA (ชื่อ `trained` ผ่าน `--lora-modules`) · udocker บน Vast
+
+## ของจากผู้สอน (t0_kit · ได้รับ 2026-12-21)
+
+- `recorder.py` รุ่น 1.0-rc1 · sha256 `954d3c36115e00a9f0d90f5f1024283e3d6addc6126e3ac0ead50517545d4f3a` (ตรวจแล้วตรง) · **ห้ามแก้**
+- ชุดวัดผลลับ 26 ใบ · sha256 ทุกไฟล์ตรง `manifest.csv` แล้ว · commit เฉพาะ `hw/results/quality/manifest.csv` · ไฟล์ input ไม่ commit
+- image: `pytorch/pytorch:<รุ่น>-cuda12.x-cudnn9-runtime` (ไม่ใช้ `vastai/pytorch`) · ตรวจ `python3 -c "import torch;print(torch.cuda.is_available(), torch.cuda.device_count())"` ต้องได้ `True 2`
+
+## คำสั่งบนเครื่องที่เช่า (ตามลำดับ)
+
+```bash
+mkdir -p ~/hw/results && echo setup > ~/hw/PHASE
+export GH_EVIDENCE_TOKEN=github_pat_...   # พิมพ์ใน shell ไม่เขียนลงไฟล์
+git clone --branch evidence-live --single-branch https://x-access-token:$GH_EVIDENCE_TOKEN@github.com/sadin911/cwn-id14-track-b.git ~/evidence
+nohup python3 recorder.py --nonce "$NONCE" --examinee 14b --repo ~/evidence --watch ~/hw/results --phase-file ~/hw/PHASE > ~/recorder.log 2>&1 &
+head -1 ~/recorder.log          # ถ้าขึ้น instance_id=None ให้เปิดใหม่พร้อม --instance-id <id>
+# วาง vast_instance_start.json (ผลของ show instance --raw ที่ลบ extra_env · jupyter_token · onstart · ssh_key แล้ว) ที่ ~/evidence/evidence/live/
+# ก่อนเริ่มแต่ละช่วง: echo train > ~/hw/PHASE · eval · load · failover · teardown
+# weights ของ Release ต้องอยู่ใน ~/hw/results/train/weights/ ก่อน teardown (train.py คัดลอกให้แล้ว)
+# ปิดงาน: kill <pid ของ recorder> (ไม่ใช้ -9) แล้วรอ ~/recorder.log ขึ้น "exit on signal ... final_push=ok" ก่อนลบเครื่อง
+```

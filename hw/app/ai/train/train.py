@@ -125,6 +125,8 @@ cfgj = json.loads((W / "adapter" / "adapter_config.json").read_text()); cfgj["ba
 (W / "adapter" / "adapter_config.json").write_text(json.dumps(cfgj, indent=2))
 with tarfile.open(W / "adapter.tar.gz", "w:gz") as tf:
     tf.add(W / "adapter", arcname="adapter")
+(out / "weights").mkdir(exist_ok=True)   # recorder ต้องเห็น sha256 ของ asset ใน Release ใต้ ~/hw/results/train/weights/ ก่อน teardown (K5)
+shutil.copy(W / "adapter.tar.gz", out / "weights" / "adapter.tar.gz")
 blob = (W / "adapter.tar.gz").read_bytes()
 (out / "model-card.json").write_text(json.dumps({"tag": TAG, "base_model": BASE_MODEL, "train_seconds": round(train_seconds, 1), "best_epoch": best[1],
                                                  "files": [{"name": "adapter.tar.gz", "sha256": sha256_bytes(blob), "bytes": len(blob)}]}, indent=2))

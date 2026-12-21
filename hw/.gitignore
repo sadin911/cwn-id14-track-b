@@ -6,3 +6,4 @@ app/logs/*
 test/evidence/*.webm
 test/e2e/test-results
 *.pt
+results/train/weights/
