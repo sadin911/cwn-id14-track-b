@@ -1,0 +1,32 @@
+# NGINX โหมดจำลอง · least_conn + Passive Failover · รูปแบบล็อกเดียวกับโหมด GPU
+upstream ai {
+    zone ai 64k;   # state ร่วมกันทุก worker — ไม่มี zone least_conn จะนับแยกต่อ worker
+    least_conn;
+    server mock-ai-0:8000 max_fails=1 fail_timeout=10s;
+    server mock-ai-1:8000 max_fails=1 fail_timeout=10s;
+}
+
+log_format hw '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status|$request_method|$uri|${STUDENT_TAG}';
+access_log /var/log/hw/nginx_access.log hw;
+error_log  /var/log/hw/nginx_error.log warn;
+
+server {
+    listen 8080;
+    client_max_body_size 8m;
+    add_header X-Request-Id $request_id always;
+    add_header X-Upstream   $upstream_addr always;
+
+    location = /healthz { access_log off; return 200 "ok\n"; }
+
+    location /predict {
+        if ($http_authorization != "Bearer ${AI_API_KEY}") { return 401; }
+        proxy_pass http://ai;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 60s;
+        proxy_next_upstream error timeout non_idempotent;
+        proxy_next_upstream_tries 2;
+        proxy_buffering off;
+    }
+}

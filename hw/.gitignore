@@ -1,0 +1,8 @@
+.env
+node_modules
+.next
+app/logs/*
+!app/logs/.gitkeep
+test/evidence/*.webm
+test/e2e/test-results
+*.pt

@@ -1,0 +1,40 @@
+# โหมดจำลอง: web + db + nginx + mock-ai-0/1 บนเครื่องเรา (โหมด GPU เปลี่ยนเฉพาะ AI_MODE / AI_BASE_URL / AI_API_KEY ใน .env)
+name: cwn-id14-track-b
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: hw, POSTGRES_PASSWORD: hw, POSTGRES_DB: hw }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U hw"], interval: 2s, timeout: 3s, retries: 30 }
+  web:
+    build: { context: ./web, args: { GIT_COMMIT: "${GIT_COMMIT:-dev}" } }
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["3430:3430"]
+    environment:
+      DATABASE_URL: postgres://hw:hw@db:5432/hw
+      AI_MODE: ${AI_MODE:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-http://nginx:8080}
+      AI_API_KEY: ${AI_API_KEY:-hw-mock-key}
+      ENABLE_TEST_API: ${ENABLE_TEST_API:-1}
+      TEST_KEY: ${TEST_KEY:-hw-test-key}
+      BUG_MODE: ${BUG_MODE:-0}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-14b-unset}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+      VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
+      GIT_COMMIT: ${GIT_COMMIT:-dev}
+    restart: unless-stopped
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on: [mock-ai-0, mock-ai-1]
+    environment: { AI_API_KEY: "${AI_API_KEY:-hw-mock-key}", STUDENT_TAG: "${STUDENT_TAG:-hw-14b-unset}" }
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./logs:/var/log/hw
+    restart: unless-stopped
+  mock-ai-0:
+    build: ./mock-ai
+    environment: { MOCK_DELAY_MS: "${MOCK_DELAY_MS:-200}", MOCK_NAME: mock-ai-0 }
+    restart: unless-stopped
+  mock-ai-1:
+    build: ./mock-ai
+    environment: { MOCK_DELAY_MS: "${MOCK_DELAY_MS:-200}", MOCK_NAME: mock-ai-1 }
+    restart: unless-stopped
