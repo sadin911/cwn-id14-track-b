@@ -1,0 +1,10 @@
+{
+  "tag": "hw-14b-xijki3",
+  "t0_utc": "2026-12-21T20:04:35.807Z",
+  "n_users": 64,
+  "stopped_upstreams": [
+    "127.0.0.1:8002"
+  ],
+  "stop_utc": "2026-12-21T20:05:05.808Z",
+  "restart_utc": null
+}

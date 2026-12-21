@@ -26,9 +26,13 @@ for cfg in ("c1", "c2", "c3"):
                        "p5_speed_tps": round(spd, 3) if spd is not None else None,
                        "pass": bool(ok) and ttft <= SLO["p95_ttft_ms"] and spd >= SLO["p5_speed_tps"] and err < 1.0})
     out[cfg] = {"capacity": max([l["n"] for l in levels if l["run"] == 1 and l["pass"]], default=0), "levels": levels}
-fo = [r for r in rows if r["config"] == "failover"]
+fo = [r for r in rows if r["config"] == "failover" and r.get("run", 1) == 1]   # hw_checker ใช้รอบแรก
 if fo and tl:
-    t0 = ts(tl["t0_utc"]); c = lambda lo, hi, k: sum(1 for r in fo if r[k] and lo <= ts(r["t_start"]) - t0 < hi)
+    t0 = ts(tl["t0_utc"]); stop = ts(tl["stop_utc"]) - t0 if tl.get("stop_utc") else 30.0
+    def win(r):   # ข้อกำหนด: คำขอที่เริ่มก่อนวินาทีที่ 30 แต่ยังไม่จบตอนหยุด upstream นับเป็นของช่วง [30, 40)
+        s = ts(r["t_start"]) - t0; e = ts(r["t_end"]) - t0 if r.get("t_end") else float("inf")
+        return 30.0 if s < 30 and e >= stop else s
+    c = lambda lo, hi, k: sum(1 for r in fo if r.get(k) and lo <= win(r) < hi)
     out["failover"] = {"n_users": tl["n_users"], "errors_0_30": c(0, 30, "error"), "errors_30_40": c(30, 40, "error"), "errors_40_90": c(40, 90, "error"),
                        "stream_broken_0_30": c(0, 30, "stream_broken"), "stream_broken_30_40": c(30, 40, "stream_broken"),
                        "stream_broken_40_90": c(40, 90, "stream_broken"), "pass": c(40, 90, "error") == 0}

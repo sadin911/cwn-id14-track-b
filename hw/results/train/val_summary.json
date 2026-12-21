@@ -1,0 +1,16 @@
+{
+  "baseline": {
+    "n": 50,
+    "acc_invoice_no": 96.0,
+    "acc_invoice_date": 96.0,
+    "acc_gross": 96.0,
+    "acc_all": 96.0
+  },
+  "trained": {
+    "n": 50,
+    "acc_invoice_no": 96.0,
+    "acc_invoice_date": 96.0,
+    "acc_gross": 96.0,
+    "acc_all": 96.0
+  }
+}

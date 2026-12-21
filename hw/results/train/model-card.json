@@ -1,0 +1,13 @@
+{
+  "tag": "hw-14b-xijki3",
+  "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+  "train_seconds": 1746.3,
+  "best_epoch": 1,
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "1ec30afbfc1c7da40470299b9e3a67252b58f7f5cf1213c839e3fe4daecafa41",
+      "bytes": 64362583
+    }
+  ]
+}

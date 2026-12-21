@@ -182,7 +182,15 @@ def name_only(s):
 
 
 def target_from_gt(gt_json: str) -> dict:
-    g = json.loads(gt_json)["gt_parse"]; h, s = g.get("header", {}), g.get("summary", {})
+    g = json.loads(gt_json)["gt_parse"]
+    # Dataset มี label 3 แบบ: {header, summary} · แบบแบน (คีย์อยู่ชั้นเดียว) · ห่อด้วยคีย์ "None" — รุ่นแรกอ่านได้แค่แบบแรก
+    # ทำให้ train 9 ใบ · val 2 ใบ ได้เฉลยว่างทั้งหมด (พบระหว่างรันจริง 2026-12-21 · ดู results/train/DATA-CARD.md)
+    if "None" in g and isinstance(g["None"], dict):
+        g = g["None"]
+    if "header" in g or "summary" in g:
+        h, s = g.get("header", {}), g.get("summary", {})
+    else:
+        h, s = g, g
     return {"invoice_no": h.get("invoice_no"), "invoice_date": h.get("invoice_date"), "seller": name_only(h.get("seller")),
             "client": name_only(h.get("client")), "net": s.get("total_net_worth"), "vat": s.get("total_vat"), "gross": s.get("total_gross_worth")}
 
