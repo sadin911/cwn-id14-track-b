@@ -5,7 +5,7 @@ export const cfg = {
   testApi: process.env.ENABLE_TEST_API === '1',
   testKey: process.env.TEST_KEY || 'hw-test-key',
   bug: process.env.BUG_MODE === '1',
-  tag: process.env.STUDENT_TAG || 'hw-14b-unset',
+  tag: process.env.STUDENT_TAG || 'hw-14b-xijki3',
   commit: (process.env.GIT_COMMIT || 'dev').slice(0, 7),
   instanceId: process.env.VAST_INSTANCE_ID || '',
   dbUrl: process.env.DATABASE_URL || 'postgres://hw:hw@db:5432/hw',

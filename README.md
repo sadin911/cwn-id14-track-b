@@ -60,7 +60,7 @@ npx playwright test
 | เว็บโหมดจำลอง (`AI_MODE=mock`) | ทำแล้ว | web + db + nginx + mock-ai-0/1 · กติกา R1–R4 · G1–G12 · `BUG_MODE=1` |
 | เอกสารระยะ A1–A4 | ทำแล้ว | `hw/docs/` |
 | ทดสอบ D2 (Test Plan) · D4 (Playwright + GIF) · D5 (Bug Hunt) | ทำแล้ว | 38 Test Case ผ่านครบในโหมดจำลอง (1.2 นาที) · รัน `BUG_MODE=1` ผ่าน 34 ล้ม 4 ข้อ (TC-R1-3 · TC-R1-4 · TC-R2-2 · TC-G3-2) = จับได้ 3 จาก 3 กติกา (R1 · R2 · G3) · GIF ครบ 38 ไฟล์ |
-| nonce และ tag `hw-14b-<nonce6>` | ยังไม่ได้ทำ | รอผู้สอนแจกในวัน T0 · ตอนนี้ `STUDENT_TAG=hw-14b-unset` |
+| nonce และ tag `hw-14b-xijki3` | ได้รับแล้ว | ตั้ง `STUDENT_TAG=hw-14b-xijki3` ในโหมดจำลองแล้ว |
 | ระยะ M (เทรนโมเดล LoRA บน `Qwen/Qwen3-VL-2B-Instruct`) | ยังไม่ได้ทำ | ต้องใช้ GPU เช่า · ยังไม่มี `train-config.json` · `adapter.tar.gz` |
 | ระยะ C (Serving ด้วย vLLM แบบ streaming · วัดคุณภาพบนชุดวัดผลลับ · loadgen · Failover บน GPU) | ยังไม่ได้ทำ | ยังไม่มีผล `acc_all` · p95 `ttft_ms` · p5 `speed_tps` · error rate · ความจุ ใดๆ |
 | `hw/results/train/prompt.md` (system prompt ของข้อ 3) | ยังไม่ได้ทำ | |

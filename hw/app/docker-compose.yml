@@ -17,7 +17,7 @@ services:
       ENABLE_TEST_API: ${ENABLE_TEST_API:-1}
       TEST_KEY: ${TEST_KEY:-hw-test-key}
       BUG_MODE: ${BUG_MODE:-0}
-      STUDENT_TAG: ${STUDENT_TAG:-hw-14b-unset}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-14b-xijki3}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
       VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
       GIT_COMMIT: ${GIT_COMMIT:-dev}
@@ -25,7 +25,7 @@ services:
   nginx:
     image: nginx:1.27-alpine
     depends_on: [mock-ai-0, mock-ai-1]
-    environment: { AI_API_KEY: "${AI_API_KEY:-hw-mock-key}", STUDENT_TAG: "${STUDENT_TAG:-hw-14b-unset}" }
+    environment: { AI_API_KEY: "${AI_API_KEY:-hw-mock-key}", STUDENT_TAG: "${STUDENT_TAG:-hw-14b-xijki3}" }
     volumes:
       - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ./logs:/var/log/hw
