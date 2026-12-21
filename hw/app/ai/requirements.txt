@@ -1,0 +1,10 @@
+# บนเครื่องที่เช่า (image vllm/vllm-openai หรือ pytorch + pip install vllm)
+vllm>=0.11
+transformers>=4.57
+peft
+datasets
+accelerate
+aiohttp
+pillow
+matplotlib
+udocker

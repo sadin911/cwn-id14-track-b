@@ -19,7 +19,8 @@ function answerText(a) {
 
 http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/health') { res.end('ok'); return; }
-  if (req.method !== 'POST' || !req.url.startsWith('/predict')) { res.statusCode = 404; res.end(); return; }
+  const chat = req.url.startsWith('/v1/chat/completions');   // จำลอง vLLM ไว้ซ้อมโหมด GPU ของเว็บ (ตอบจากชื่อไฟล์เหมือน /predict)
+  if (req.method !== 'POST' || !(req.url.startsWith('/predict') || chat)) { res.statusCode = 404; res.end(); return; }
   req.on('data', () => {});
   req.on('end', () => {
     let name = ''; try { name = decodeURIComponent(req.headers['x-filename'] || ''); } catch {}
@@ -30,6 +31,15 @@ http.createServer((req, res) => {
       const grossTok = a.g === 0 ? 'null' : money(a.g);
       res.setHeader('Content-Type', 'application/json');
       // logprob ของ token ช่อง gross: exp(ln 0.905) × 100 = 90.5 → conf_pct = 90
+      if (chat) {   // รูปแบบ vLLM: token ทีละ 4 ตัวอักษร · token ที่ทับช่อง gross รวม logprob = ln 0.905
+        const text = answerText(a); const toks = text.match(/[\s\S]{1,4}/g);
+        const m = /"gross":/.exec(text); const g0 = m.index + m[0].length + (a.g === 0 ? 0 : 1); const g1 = g0 + grossTok.length;
+        let pos = 0; const hit = toks.map((t) => { const r = pos < g1 && pos + t.length > g0; pos += t.length; return r; });
+        const nHit = hit.filter(Boolean).length;
+        const content = toks.map((t, i) => ({ token: t, logprob: hit[i] ? Math.log(0.905) / nHit : -0.001 }));
+        res.end(JSON.stringify({ choices: [{ index: 0, message: { role: 'assistant', content: text }, logprobs: { content } }], usage: { completion_tokens: toks.length }, served_by: NAME }));
+        return;
+      }
       res.end(JSON.stringify({ raw: { text: answerText(a), logprobs: [{ token: grossTok, logprob: Math.log(0.905) }], completion_tokens: 48 }, served_by: NAME }));
     }, DELAY);
   });

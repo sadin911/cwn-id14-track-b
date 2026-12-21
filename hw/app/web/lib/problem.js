@@ -50,3 +50,54 @@ export function statusFromAnswer(a, bug = false) {
   return s;
 }
 export const describeAnswer = (a) => (a ? `gross=${a.gross_c}` : '—');
+
+// ---------- โหมด GPU: เรียก vLLM ผ่าน NGINX (/v1/chat/completions) · prompt และขนาดภาพชุดเดียวกับ ai/common.py ----------
+export const IMAGE_SIZE = Number(process.env.IMAGE_SIZE || 1280); // ด้านยาวสุด (พิกเซล) · ไม่ขยาย · JPEG quality 90
+export const MAX_TOKENS = 256;
+export const SYSTEM_PROMPT = 'You read invoice images. Reply with exactly one JSON object and nothing else, with these keys in this order: '
+  + 'invoice_no, invoice_date, seller, client, net, vat, gross. '
+  + 'seller and client are the company or person names only, without address. '
+  + 'net, vat and gross are the totals in the summary table, copied exactly as printed (keep the $ sign and the comma decimal). '
+  + 'Use null for any field you cannot read.';
+export const USER_PROMPT = 'Extract the invoice fields as JSON.';
+
+async function resizeJpeg(buf) {
+  const sharp = (await import('sharp')).default;
+  return sharp(buf).rotate().resize({ width: IMAGE_SIZE, height: IMAGE_SIZE, fit: 'inside', withoutEnlargement: true, kernel: 'lanczos3' })
+    .flatten({ background: '#ffffff' }).jpeg({ quality: 90 }).toBuffer();
+}
+
+// คำขอไปยังโมเดล: mock = POST /predict (body ภาพ) · gpu = POST /v1/chat/completions ของ vLLM
+export async function modelRequest(it, mode) {
+  const common = { 'X-Filename': encodeURIComponent(it.name), 'X-Attempt': String(it.attempts) };
+  if (mode !== 'gpu') return { path: '/predict', headers: { ...common, 'Content-Type': it.mime }, body: it.content };
+  const jpeg = await resizeJpeg(Buffer.from(it.content));
+  const body = {
+    model: process.env.AI_MODEL || 'trained', temperature: 0, max_tokens: MAX_TOKENS, logprobs: true, top_logprobs: 1,
+    messages: [{ role: 'system', content: SYSTEM_PROMPT },
+      { role: 'user', content: [{ type: 'image_url', image_url: { url: `data:image/jpeg;base64,${jpeg.toString('base64')}` } }, { type: 'text', text: USER_PROMPT }] }],
+  };
+  return { path: '/v1/chat/completions', headers: { ...common, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+}
+
+// ช่วงตัวอักษรของค่า gross ในข้อความ (ไม่รวมเครื่องหมายคำพูด) · ตรงกับ gross_span ใน ai/common.py
+export function grossSpan(text) {
+  const m = /"gross"\s*:\s*/.exec(text); if (!m) return null;
+  const i = m.index + m[0].length;
+  if (text.startsWith('null', i)) return [i, i + 4];
+  if (text[i] === '"') { let j = i + 1; while (j < text.length && !(text[j] === '"' && text[j - 1] !== '\\')) j += 1; return [i + 1, j]; }
+  const n = /^-?[\d.,]+/.exec(text.slice(i)); return n ? [i, i + n[0].length] : null;
+}
+export function grossLogprobs(text, content) {
+  const sp = grossSpan(text); if (!sp || !Array.isArray(content)) return [];
+  const out = []; let pos = 0;
+  for (const c of content) { const tok = c.token ?? ''; const a = pos; const b = pos + tok.length; pos = b; if (a < sp[1] && b > sp[0]) out.push({ token: tok, logprob: Number(c.logprob ?? 0) }); }
+  return out;
+}
+// คำตอบ HTTP → raw ตาม schema แทร็ก B
+export function rawFromBody(body, mode) {
+  if (mode !== 'gpu') return body?.raw ?? null;
+  const ch = body?.choices?.[0]; if (!ch) return null;
+  const text = ch.message?.content ?? '';
+  return { text, logprobs: grossLogprobs(text, ch.logprobs?.content), completion_tokens: body.usage?.completion_tokens ?? null };
+}

@@ -181,7 +181,20 @@ X-Attempt: 1 | 2 | 3
 | `X-Filename` | ชื่อไฟล์เข้ารหัส URL · mock ใช้ถอดค่า `n/v/g/m` จากชื่อ · ฝั่ง GPU ไม่ต้องใช้ |
 | `X-Attempt` | ลำดับครั้งที่ส่ง (1–3) · mock ใช้กับ `fail2` (ตอบ 500 เมื่อ attempt < 3) |
 
-เว็บส่งเฉพาะไบต์ของภาพ ไม่ส่ง prompt · system prompt และการเรียก vLLM (`logprobs: true` · `top_logprobs: 1` · `temperature: 0` · `max_tokens: 256`) เป็นหน้าที่ของฝั่งโมเดล (ระยะ M/C ยังไม่ได้ทำ จึงยังไม่มี `results/train/prompt.md`)
+ข้างบนคือโหมดจำลอง (`AI_MODE=mock`) · **โหมด GPU (`AI_MODE=gpu`)** เว็บเรียก vLLM ผ่าน NGINX ตรง ๆ (`web/lib/problem.js` `modelRequest` · `rawFromBody`):
+
+```http
+POST {AI_BASE_URL}/v1/chat/completions
+Authorization: Bearer <AI_API_KEY>
+Content-Type: application/json
+
+{"model": "trained", "temperature": 0, "max_tokens": 256, "logprobs": true, "top_logprobs": 1,
+ "messages": [{"role": "system", "content": "<SYSTEM_PROMPT>"},
+              {"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,<ภาพย่อด้านยาวสุด 1280 px>"}},
+                                           {"type": "text", "text": "Extract the invoice fields as JSON."}]}]}
+```
+
+เว็บแปลงคำตอบของ vLLM เป็น `raw` schema เดียวกับข้างล่าง: `text` = `choices[0].message.content` · `logprobs` = token ใน `choices[0].logprobs.content` ที่ซ้อนทับช่วงตัวอักษรของค่า `gross` · `completion_tokens` = `usage.completion_tokens` · prompt ชุดเดียวกับ `ai/common.py` และ `results/train/prompt.md` · mock ตอบเส้นทางนี้ได้ด้วย (ใช้ซ้อมโหมด GPU บนเครื่องเรา)
 
 ### คำตอบ (สำเร็จ)
 

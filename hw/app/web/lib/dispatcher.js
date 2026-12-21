@@ -1,6 +1,6 @@
 import { cfg } from './config.js';
 import { pool, ready } from './db.js';
-import { PROBLEM, interpretRaw, statusFromAnswer } from './problem.js';
+import { PROBLEM, interpretRaw, modelRequest, rawFromBody, statusFromAnswer } from './problem.js';
 
 const URGENT_RUN_MAX = 4; // G4
 
@@ -49,16 +49,15 @@ async function finish(it, patch, upstream, ok) {
 export async function processItem(it) {
   let upstream = null; let requestId = null; let why = null;
   try {
-    const res = await fetch(`${cfg.baseUrl}/predict`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': it.mime, 'X-Filename': encodeURIComponent(it.name), 'X-Attempt': String(it.attempts) },
-      body: it.content, signal: AbortSignal.timeout(cfg.timeoutMs),
+    const rq = await modelRequest(it, cfg.mode);
+    const res = await fetch(`${cfg.baseUrl}${rq.path}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${cfg.apiKey}`, ...rq.headers }, body: rq.body, signal: AbortSignal.timeout(cfg.timeoutMs),
     });
     const al = addrs(res.headers.get('x-upstream')); upstream = al.at(-1) ?? null; await markFailed(al.slice(0, -1)); requestId = res.headers.get('x-request-id');
     if (res.status !== 200) why = `HTTP ${res.status}`;
     else {
       const body = await res.json();
-      const raw = body.raw ?? null; const answer = interpretRaw(raw);
+      const raw = rawFromBody(body, cfg.mode); const answer = interpretRaw(raw);
       if (!answer) why = 'แปลงคำตอบของโมเดลไม่ได้';
       else {
         const status = statusFromAnswer(answer, cfg.bug);

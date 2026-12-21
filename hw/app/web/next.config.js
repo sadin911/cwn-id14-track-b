@@ -1,1 +1,1 @@
-module.exports = { serverExternalPackages: ['pg'], poweredByHeader: false };
+module.exports = { serverExternalPackages: ['pg', 'sharp'], poweredByHeader: false };
