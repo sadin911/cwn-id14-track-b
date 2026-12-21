@@ -54,7 +54,7 @@ async function apiBatch(page, files, urgent = false) {
 }
 function videoSaver(outDir) {
   return async ({ page }, info) => {
-    const v = page.video(); await page.close();
+    const v = page.video(); await page.waitForTimeout(1200); await page.close();   // ให้ภาพสุดท้ายของวิดีโอเห็นผลที่ตรวจแล้ว
     if (v) { const dir = process.env.EVIDENCE_DIR || outDir; fs.mkdirSync(dir, { recursive: true }); await v.saveAs(path.join(dir, `${info.title.split(' ')[0]}.webm`)); }
   };
 }
