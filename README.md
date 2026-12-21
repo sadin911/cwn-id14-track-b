@@ -1,7 +1,7 @@
 แบบทดสอบจบการศึกษา Teaching CWN
 
 ชื่อ-นามสกุล: ชลทิศ ดีระดา
-รหัสพนักงาน: <ใส่รหัสพนักงาน>
+รหัสพนักงาน: 32902
 เลขผู้สอบ: 14
 repository นี้: แทร็ก B ข้อ 3 InvoiceFlow
 
@@ -69,6 +69,6 @@ npx playwright test
 | D1 สำรวจด้วย `playwright-cli` | ยังไม่ได้ทำ | มีเฉพาะ Charter |
 | D3 ตรวจไขว้ Test Plan ด้วย CLI อีกค่าย | ยังไม่ได้ทำ | |
 | E1–E3 ปิดงาน (`results/cost.md` · `evidence/PRECHECK.txt` · `DELIVERY.md`) | ยังไม่ได้ทำ | |
-| `submission.json` (`employee_id` · `tag` · `hw_final_commit`) | ยังไม่ครบ | รอรหัสพนักงาน · nonce · commit ของ tag |
+| `submission.json` (`employee_id` · `tag` · `hw_final_commit`) | ยังไม่ครบ | ใส่รหัสพนักงานและ tag แล้ว · รอ commit ของ tag `hw-final` |
 
 ผลของโหมดจำลองไม่ใช่ผลของโมเดลจริง · repository นี้ยังไม่พร้อมส่งตามเกณฑ์ทั้งหมดของโจทย์
