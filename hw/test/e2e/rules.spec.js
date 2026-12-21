@@ -19,3 +19,19 @@ for (const [id, what, file, want] of CASES) {
     expect(await statusOf(page, file)).toBe(want);
   });
 }
+
+// TC-R4-4 ระดับฟังก์ชัน: mock ส่ง gross_c = 0 หรือติดลบไม่ได้ (g0 = null · ชื่อไฟล์รับเฉพาะตัวเลขบวก)
+// จึงโหลดฟังก์ชันจริงของเว็บ hw/app/web/lib/problem.js (ไม่มี import ระดับบนสุด) แล้วเรียก interpretRaw → statusFromAnswer ตรง
+test('TC-R4-4 ระดับฟังก์ชัน · gross = $ 0,00 และ $ -5,00 → INVALID · เทียบ $ 0,01 → OK', async ({ page }) => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'app', 'web', 'lib', 'problem.js'), 'utf8');
+  const { interpretRaw, statusFromAnswer } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+  const run = (net, vat, gross) => {
+    const a = interpretRaw({ text: JSON.stringify({ invoice_no: 'MOCK', invoice_date: 'MOCK', seller: 'MOCK', client: 'MOCK', net, vat, gross }) });
+    return { gross_c: a.gross_c, status: statusFromAnswer(a, false) };
+  };
+  const got = { zero: run('$ 0,00', '$ 0,00', '$ 0,00'), neg: run('$ -5,00', '$ 0,00', '$ -5,00'), one: run('$ 0,01', '$ 0,00', '$ 0,01') };
+  await page.setContent(`<pre data-testid="unit-result">${JSON.stringify(got, null, 2)}</pre>`); // ให้วิดีโอหลักฐานเห็นผล
+  expect(got.zero).toEqual({ gross_c: 0, status: 'INVALID' });
+  expect(got.neg).toEqual({ gross_c: -500, status: 'INVALID' });
+  expect(got.one).toEqual({ gross_c: 1, status: 'OK' });
+});

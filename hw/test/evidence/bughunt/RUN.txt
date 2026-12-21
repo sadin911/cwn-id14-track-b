@@ -1,7 +1,7 @@
-  ✘   3 TC-R1-3 D=2 (เกิน) · n10000_v700_g10702_m0 → ALERT (1.4s)
-  ✘   4 TC-R1-4 D=2 (ขาด) · n10000_v700_g10698_m0 → ALERT (1.5s)
-  ✘   6 TC-R2-2 gross=1,000,000 พอดี · n934579_v65421_g1000000_m0 → WARN (1.4
-  ✘  26 TC-G3-2 ชุดด่วน 6 รูปปฏิเสธทั้งชุด
+  ✘   3 TC-R1-3 D=2 (เกิน) · n10000_v700_g10702_m0 → ALERT (2.6s)
+  ✘   4 TC-R1-4 D=2 (ขาด) · n10000_v700_g10698_m0 → ALERT (2.7s)
+  ✘   6 TC-R2-2 gross=1,000,000 พอดี · n934579_v65421_g1000000_m0 → WARN (2.6s)
+  ✘  29 TC-G3-2 ชุดด่วน 6 รูปปฏิเสธทั้งชุด (6.8s)
     Error: expect(locator).toContainText(expected) failed
   4 failed
-  34 passed (1.3m)
+  46 passed (2.5m)

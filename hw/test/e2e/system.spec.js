@@ -21,6 +21,11 @@ test('TC-AUTH-2 build-stamp แสดงทุกหน้า (tag · mode · co
   await expect(page.getByTestId('build-stamp')).toContainText(/hw-14b-.*mock.*\d{4}-\d\d-\d\dT.*Z/);
 });
 
+test('TC-HEALTH-1 GET /api/health ตอบ 200 {"status":"ok"} โดยไม่ต้องล็อกอิน', async ({ page, request }) => {
+  const r = await request.get('/api/health');
+  expect(r.status()).toBe(200); expect(await r.json()).toEqual({ status: 'ok' });
+  await page.goto('/api/health'); await expect(page.locator('body')).toContainText('"status":"ok"');
+});
 test('TC-G1-1 ชุด 30 รูปรับได้ ได้ผลครบ', async ({ page }) => {
   await login(page, 'staff1'); await submitUI(page, many(30, ok));
   await expect(page.getByTestId('submit-ok')).toBeVisible();
@@ -43,6 +48,11 @@ test('TC-G2-2 ไฟล์เกิน 5 MB เพียง 1 ไบต์ ป�
   await login(page, 'staff1'); await submitUI(page, [pngOfSize('over.png', 5 * 1024 * 1024 + 1)]);
   await expect(page.getByTestId('submit-error')).toContainText('5 MB');
 });
+test('TC-G2-4 ไฟล์ 5 MB − 1 ไบต์ (5,242,879) รับได้', async ({ page }) => {
+  await login(page, 'staff1'); await submitUI(page, [pngOfSize('under.png', 5 * 1024 * 1024 - 1)]);
+  await expect(page.getByTestId('submit-ok')).toBeVisible();
+  await page.goto('/results'); await settled(page, 1);
+});
 test('TC-G2-3 ไฟล์ผิดชนิดแม้ 1 ไฟล์ ปฏิเสธทั้งชุด', async ({ page }) => {
   await login(page, 'staff1');
   await submitUI(page, [jpg(ok), { name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') }, jpg(ok + '_b')]);
@@ -59,6 +69,11 @@ test('TC-G3-2 ชุดด่วน 6 รูปปฏิเสธทั้งช
   await expect(page.getByTestId('submit-error')).toContainText('5');
   await page.goto('/results'); await expect(rows(page)).toHaveCount(0);
 });
+test('TC-G3-3 ชุดด่วน 1 รูป (ต่ำกว่าเพดาน 5) รับได้ data-urgent=true', async ({ page }) => {
+  await login(page, 'staff1'); await submitUI(page, many(1, ok), { urgent: true });
+  await expect(page.getByTestId('submit-ok')).toBeVisible();
+  await page.goto('/results'); const d = await settled(page, 1); expect(d[0].urgent).toBe('true');
+});
 test('TC-G4-1 ด่วนก่อนปกติแต่ไม่ติดกันเกิน 4 ขณะมีปกติรอ', async ({ page, request }) => {
   await login(page, 'staff1'); await pause(request, true);
   expect((await apiBatch(page, many(10, 'n10000_v700_g10700_m0_n'))).status()).toBe(201);
@@ -71,6 +86,22 @@ test('TC-G4-1 ด่วนก่อนปกติแต่ไม่ติดก
   const third = seq.split('').reduce((acc, c, i) => { if (c === 'N' && acc.n < 3) { acc.n++; acc.i = i; } return acc; }, { n: 0, i: -1 }).i;
   expect(seq.slice(0, third).split('').filter((c) => c === 'U').length).toBe(10); // ด่วนครบ 10 ก่อนปกติรายการที่ 3
   expect(d.map((r) => +r.seq)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+});
+async function pickOrder(page, request, normal, urgentBatches) { // หยุด Dispatcher → ส่งปกติก่อน แล้วด่วน → เปิด → ลำดับ U/N ตาม data-seq
+  await login(page, 'staff1'); await pause(request, true);
+  if (normal) expect((await apiBatch(page, many(normal, ok + '_n'))).status()).toBe(201);
+  for (let b = 0; b < urgentBatches; b++) expect((await apiBatch(page, many(5, `${ok}_u${b}`), true)).status()).toBe(201);
+  await pause(request, false);
+  const n = normal + 5 * urgentBatches;
+  await page.goto('/results'); const d = (await settled(page, n)).sort((a, b) => a.seq - b.seq);
+  expect(d.map((r) => +r.seq)).toEqual(Array.from({ length: n }, (_, i) => i + 1));
+  return d.map((r) => (r.urgent === 'true' ? 'U' : 'N')).join('');
+}
+test('TC-G4-2 มีปกติรอ: ด่วนติดกัน 3 → ถัดไปยังเป็นด่วน · ติดกัน 4 → ถัดไปต้องเป็นปกติ (ปกติ 3 + ด่วน 5)', async ({ page, request }) => {
+  expect(await pickOrder(page, request, 3, 1)).toBe('UUUUNUNN');
+});
+test('TC-G4-3 ไม่มีปกติรอ: ด่วนติดกันเกิน 4 ได้ (ปกติ 1 + ด่วน 10)', async ({ page, request }) => {
+  expect(await pickOrder(page, request, 1, 2)).toBe('UUUUNUUUUUU');
 });
 test('TC-G5-1 fail2 ได้ผลปกติที่ครั้งที่ 3 · poison ได้ ERROR ครั้งที่ 3 · รายการอื่นไม่กระทบ', async ({ page }) => {
   await login(page, 'staff1'); await submitUI(page, [jpg('fail2_' + ok), jpg('poison_' + ok), jpg(ok)]);
@@ -92,6 +123,16 @@ test('TC-G6-1 คิวปกติ 200 รับ · รายการที่
   await login(page, 'admin1'); await page.goto('/telemetry');
   await expect(page.getByTestId('telemetry-pending')).toHaveText('200');
 });
+test('TC-G6-2 P + n = 199 รับ · แล้ว P = 199 ส่ง 10 → 429 + Retry-After 120 (สูตร ⌈9 ÷ 8⌉ × 60)', async ({ page, request }) => {
+  await login(page, 'staff1'); await pause(request, true);
+  for (let i = 0; i < 6; i++) expect((await apiBatch(page, many(30, `${ok}_b${i}`))).status()).toBe(201);
+  expect((await apiBatch(page, many(19, `${ok}_c`))).status()).toBe(201);                  // P + n = 180 + 19 = 199
+  const r = await apiBatch(page, many(10, `${ok}_over`));                                    // P + n = 209
+  expect(r.status()).toBe(429); expect(r.headers()['retry-after']).toBe('120');
+  await submitUI(page, many(10, ok)); await expect(page.getByTestId('submit-error')).toContainText('120');
+  await login(page, 'admin1'); await page.goto('/telemetry');
+  await expect(page.getByTestId('telemetry-pending')).toHaveText('199');
+});
 test('TC-G8-1 แก้ผล: เหตุผล 9 ตัวอักษรไม่ได้ · 10 และ 11 ได้ · สถานะเดิมยังอยู่ · ผู้ส่งแก้ไม่ได้', async ({ page, browser }) => {
   await login(page, 'staff1'); await submitUI(page, [jpg('n10000_v700_g10700_m2')]);
   await page.goto('/results'); await settled(page, 1);
@@ -112,9 +153,9 @@ test('TC-G8-1 แก้ผล: เหตุผล 9 ตัวอักษรไ�
   await expect(rows(page).first()).toHaveAttribute('data-original-status', 'ALERT');
 });
 
-async function seed(page, request, { ok: nOk, alert = 0, invalid = 0, warn = 0, who = 'staff1' }) {
+async function seed(page, request, { ok: nOk, alert = 0, invalid = 0, warn = 0, error = 0, who = 'staff1' }) {
   await login(page, who);
-  const f = [...many(nOk, 'n10000_v700_g10700_m0_o'), ...many(alert, 'n10000_v700_g10700_m2_a'), ...many(invalid, 'n10000_v700_g0_m0_i'), ...many(warn, 'n10000_v700_g10700_m1_w')];
+  const f = [...many(nOk, 'n10000_v700_g10700_m0_o'), ...many(alert, 'n10000_v700_g10700_m2_a'), ...many(invalid, 'n10000_v700_g0_m0_i'), ...many(warn, 'n10000_v700_g10700_m1_w'), ...many(error, 'poison_n10000_v700_g10700_m0_e')];
   for (let i = 0; i < f.length; i += 30) expect((await apiBatch(page, f.slice(i, i + 30))).status()).toBe(201);
   await page.goto('/results'); await settled(page, f.length);
   await page.getByTestId('logout').click(); await login(page, 'reviewer1'); await page.goto('/report');
@@ -135,6 +176,19 @@ test('TC-G10-2 อัตราปกติ 81.8 (สูงกว่า 80.0) ไ
   await expect(rep(page, 'U1')).toHaveAttribute('data-ok-rate', '81.8'); await expect(rep(page, 'U1')).toHaveAttribute('data-alert', 'none');
   await reset(request); await seed(page, request, { ok: 1, alert: 15 });
   await expect(rep(page, 'U1')).toHaveAttribute('data-ok-rate', '6.3');
+});
+test('TC-G10-3 อัตราปกติ 80.1 (สูงกว่า 80.0 เพียง 0.1) ไม่แดง · 109 ÷ 136 = 80.147 → 80.1', async ({ page, request }) => {
+  await seed(page, request, { ok: 109, alert: 27 });
+  await expect(rep(page, 'U1')).toHaveAttribute('data-ok-rate', '80.1'); await expect(rep(page, 'U1')).toHaveAttribute('data-alert', 'none');
+});
+test('TC-G9-3 ERROR ไม่นับในตัวหารแต่แสดงจำนวน: 4 OK + 1 ALERT + 2 ERROR + 1 INVALID → 80.0 · error 2 (หน้าและ CSV)', async ({ page, request }) => {
+  await seed(page, request, { ok: 4, alert: 1, error: 2, invalid: 1 });
+  const u1 = rep(page, 'U1');
+  await expect(u1).toHaveAttribute('data-ok-rate', '80.0'); await expect(u1).toHaveAttribute('data-alert', 'none');
+  await expect(u1).toHaveAttribute('data-total', '8'); await expect(u1).toHaveAttribute('data-n-error', '2'); await expect(u1).toHaveAttribute('data-n-invalid', '1');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('report-export-csv').click()]);
+  const lines = fs.readFileSync(await dl.path(), 'utf8').trim().split('\n');
+  expect(lines[1].split(',').slice(1)).toEqual(['U1', '8', '4', '0', '1', '1', '2', '80.0']);
 });
 test('TC-G9-2 อัตราปกติเปลี่ยนตามการแก้ผล (ใช้สถานะหลังแก้)', async ({ page, request }) => {
   await seed(page, request, { ok: 9, alert: 1 });
@@ -166,6 +220,37 @@ test('TC-G12-1 สิทธิ์: staff2 ไม่เห็นของ U1 · a
   expect((await page.request.post('/api/batches', { multipart: { files: jpg(ok) } })).status()).toBe(403);
   expect((await page.request.get('/api/results')).status()).toBe(403);
   expect((await page.request.post('/api/items/1/override', { data: { status: 'OK', reason: 'abcdefghijkl' } })).status()).toBe(403);
+});
+test('TC-G12-2 สิทธิ์ reviewer1: /submit และ POST /api/batches ไม่ได้ · /telemetry เปิดได้ตาม DESIGN §7.4 (ข้อกำหนดไม่ชัด EXP-10)', async ({ page }) => {
+  await login(page, 'reviewer1');
+  await page.goto('/submit'); await expect(page).toHaveURL(/\/login/);
+  expect((await page.request.post('/api/batches', { multipart: { files: jpg(ok) } })).status()).toBe(403);
+  expect((await page.request.get('/api/report')).status()).toBe(200);
+  expect((await page.request.get('/api/telemetry')).status()).toBe(200);
+  await page.goto('/telemetry'); await expect(page).toHaveURL(/\/telemetry/); await expect(page.getByTestId('telemetry-pending')).toBeVisible();
+});
+test('TC-G12-3 สิทธิ์ staff: API รายงาน/telemetry/แก้ผล 403 · ภาพแผนกตัวเอง 200 · staff2 ดึงภาพของ U1 ไม่ได้ (404)', async ({ page }) => {
+  await login(page, 'staff1'); await submitUI(page, [jpg(ok)]); await page.goto('/results'); await settled(page, 1);
+  const id = (await (await page.request.get('/api/results')).json()).rows[0].id;
+  const img = await page.request.get(`/api/items/${id}/image`);
+  expect(img.status()).toBe(200); expect(img.headers()['content-type']).toBe('image/jpeg');
+  for (const u of ['/api/report', '/api/report/csv', '/api/telemetry', `/api/items/${id}/override`]) expect((await page.request.get(u)).status(), u).toBe(403);
+  expect((await page.request.post(`/api/items/${id}/override`, { data: { status: 'OK', reason: 'abcdefghijkl' } })).status()).toBe(403);
+  await page.getByTestId('logout').click(); await login(page, 'staff2');
+  const x = await page.request.get(`/api/items/${id}/image`);
+  expect(x.status()).toBe(404); expect(x.headers()['content-type']).not.toContain('image');   // ไม่ส่งภาพ และไม่บอกว่ามีรายการนี้
+  expect((await (await page.request.get('/api/results')).json()).rows).toHaveLength(0);
+  await page.goto('/results'); await expect(rows(page)).toHaveCount(0);
+});
+test('TC-G12-4 สิทธิ์ admin1: /results /report ไม่ได้ · API 403 · ไม่ล็อกอิน: ทุกหน้า → /login · ทุก API → 401', async ({ page, request }) => {
+  await login(page, 'admin1');
+  for (const u of ['/results', '/report']) { await page.goto(u); await expect(page).toHaveURL(/\/login/); }
+  for (const u of ['/api/report', '/api/report/csv', '/api/items/1/image', '/api/items/1/override']) expect((await page.request.get(u)).status(), u).toBe(403);
+  await page.goto('/telemetry'); await page.getByTestId('logout').click(); await expect(page).toHaveURL(/\/login/);
+  for (const u of ['/submit', '/results', '/report', '/telemetry']) { await page.goto(u); await expect(page).toHaveURL(/\/login/); }
+  for (const u of ['/api/results', '/api/report', '/api/report/csv', '/api/telemetry', '/api/items/1/image', '/api/items/1/override']) expect((await request.get(u)).status(), u).toBe(401);
+  expect((await request.post('/api/batches', { multipart: { files: jpg(ok) } })).status()).toBe(401);
+  expect((await request.post('/api/items/1/override', { data: { status: 'OK', reason: 'abcdefghijkl' } })).status()).toBe(401);
 });
 test('TC-LB-1 ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่', async ({ page }) => {
   fs.writeFileSync(path.join(APP, 'logs', 'nginx_access.log'), '');

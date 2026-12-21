@@ -8,11 +8,11 @@
 |---|---|
 | โหมดที่ทดสอบ | โหมดจำลอง (`AI_MODE=mock`) · `BUG_MODE=0` · `MOCK_DELAY_MS=200` |
 | เครื่องมือ | Playwright (`@playwright/test`) · `workers=1` · `retries=0` |
-| Test Case ทั้งหมด | 38 (`rules.spec.js` 16 · `system.spec.js` 22) |
-| **ผ่าน / ไม่ผ่าน** | **38 / 0** (ผ่าน 100%) |
-| เวลารันรอบที่ผ่านครบ | 1.2 นาที (รวมวิดีโอทุกข้อ) |
-| หลักฐาน | GIF 38 ไฟล์ `hw/evidence/gif/TC-*.gif` (แปลงจากวิดีโอ Playwright ด้วย `hw/test/make-gifs.sh`) |
-| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 34 ข้อ) |
+| Test Case ทั้งหมด | 50 (`rules.spec.js` 17 · `system.spec.js` 33) · เพิ่ม 12 ข้อในรอบแก้ผลตรวจไขว้ D3: TC-R4-4 · TC-HEALTH-1 · TC-G2-4 · TC-G3-3 · TC-G4-2 · TC-G4-3 · TC-G6-2 · TC-G10-3 · TC-G9-3 · TC-G12-2 · TC-G12-3 · TC-G12-4 (ดู [PLAN-REVIEW.md](PLAN-REVIEW.md)) |
+| **ผ่าน / ไม่ผ่าน** | **50 / 0** (ผ่าน 100%) · รันวันที่ 2026-12-22 |
+| เวลารันรอบที่ผ่านครบ | 2.4 นาที (รวมวิดีโอทุกข้อ · รอบก่อน D3 38 ข้อ 1.2 นาที) |
+| หลักฐาน | GIF 50 ไฟล์ `hw/evidence/gif/TC-*.gif` (แปลงจากวิดีโอ Playwright ด้วย `hw/test/make-gifs.sh`) |
+| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 46 ข้อ) |
 
 หมายเหตุ: ไฟล์นี้ไม่มีเวลาต่อ Test Case เพราะบันทึกเฉพาะสรุปรวม
 
@@ -36,32 +36,44 @@
 | 14 | TC-PRI-1 | R2 + R3(M=2) (G7) · `n934579_v65421_g1000000_m2` → ALERT | PASS | [evidence/gif/TC-PRI-1.gif](../evidence/gif/TC-PRI-1.gif) |
 | 15 | TC-PRI-2 | gross=null + M=2 (G7) · `n10000_v700_g0_m2` → INVALID | PASS | [evidence/gif/TC-PRI-2.gif](../evidence/gif/TC-PRI-2.gif) |
 | 16 | TC-MOCK-1 | ชื่อไฟล์ไม่ตรงรูปแบบ · `scan` → OK | PASS | [evidence/gif/TC-MOCK-1.gif](../evidence/gif/TC-MOCK-1.gif) |
-| 17 | TC-AUTH-1 | ล็อกอินได้ครบ 4 บัญชี ไปหน้าแรกของบทบาท · รหัสผิดเข้าไม่ได้ | PASS | [evidence/gif/TC-AUTH-1.gif](../evidence/gif/TC-AUTH-1.gif) |
-| 18 | TC-AUTH-2 | build-stamp แสดง (tag · mode · commit · เวลา UTC) | PASS | [evidence/gif/TC-AUTH-2.gif](../evidence/gif/TC-AUTH-2.gif) |
-| 19 | TC-G1-1 | ชุด 30 ใบรับได้ ได้ผลครบ | PASS | [evidence/gif/TC-G1-1.gif](../evidence/gif/TC-G1-1.gif) |
-| 20 | TC-G1-2 | ชุด 31 ใบถูกปฏิเสธทั้งชุด ไม่มีรายการถูกบันทึก | PASS | [evidence/gif/TC-G1-2.gif](../evidence/gif/TC-G1-2.gif) |
-| 21 | TC-G1-3 | ไม่เลือกรูปเลยส่งไม่ได้ | PASS | [evidence/gif/TC-G1-3.gif](../evidence/gif/TC-G1-3.gif) |
-| 22 | TC-G2-1 | ไฟล์ขนาด 5×1024×1024 ไบต์พอดี รับได้ | PASS | [evidence/gif/TC-G2-1.gif](../evidence/gif/TC-G2-1.gif) |
-| 23 | TC-G2-2 | ไฟล์เกิน 5 MB เพียง 1 ไบต์ ปฏิเสธ | PASS | [evidence/gif/TC-G2-2.gif](../evidence/gif/TC-G2-2.gif) |
-| 24 | TC-G2-3 | ไฟล์ผิดชนิดแม้ 1 ไฟล์ ปฏิเสธทั้งชุด | PASS | [evidence/gif/TC-G2-3.gif](../evidence/gif/TC-G2-3.gif) |
-| 25 | TC-G3-1 | ชุดด่วน 5 ใบรับได้ data-urgent=true | PASS | [evidence/gif/TC-G3-1.gif](../evidence/gif/TC-G3-1.gif) |
-| 26 | TC-G3-2 | ชุดด่วน 6 ใบปฏิเสธทั้งชุด | PASS | [evidence/gif/TC-G3-2.gif](../evidence/gif/TC-G3-2.gif) |
-| 27 | TC-G4-1 | ด่วนก่อนปกติแต่ไม่ติดกันเกิน 4 ขณะมีปกติรอ | PASS | [evidence/gif/TC-G4-1.gif](../evidence/gif/TC-G4-1.gif) |
-| 28 | TC-G5-1 | fail2 ได้ผลปกติที่ครั้งที่ 3 · poison ได้ ERROR ครั้งที่ 3 · รายการอื่นไม่กระทบ | PASS | [evidence/gif/TC-G5-1.gif](../evidence/gif/TC-G5-1.gif) |
-| 29 | TC-G6-1 | คิวปกติ 200 รับ · รายการที่ 201 ได้ 429 + Retry-After 60 · ชุดด่วนยังรับ | PASS | [evidence/gif/TC-G6-1.gif](../evidence/gif/TC-G6-1.gif) |
-| 30 | TC-G8-1 | แก้ผล: เหตุผล 9 ตัวอักษรไม่ได้ · 10 และ 11 ได้ · สถานะเดิมยังอยู่ · ผู้ส่งแก้ไม่ได้ | PASS | [evidence/gif/TC-G8-1.gif](../evidence/gif/TC-G8-1.gif) |
-| 31 | TC-G9-1 | อัตราปกติ 80.0 พอดี ไม่แดง · INVALID ไม่นับ · U2 ไม่มีงานแสดง NA | PASS | [evidence/gif/TC-G9-1.gif](../evidence/gif/TC-G9-1.gif) |
-| 32 | TC-G10-1 | อัตราปกติ 79.9 (ต่ำกว่า 80.0) แดง | PASS | [evidence/gif/TC-G10-1.gif](../evidence/gif/TC-G10-1.gif) |
-| 33 | TC-G10-2 | อัตราปกติ 81.8 (สูงกว่า 80.0) ไม่แดง · ปัดครึ่งขึ้น 1/16 → 6.3 | PASS | [evidence/gif/TC-G10-2.gif](../evidence/gif/TC-G10-2.gif) |
-| 34 | TC-G9-2 | อัตราปกติเปลี่ยนตามการแก้ผล (ใช้สถานะหลังแก้) 90.0 → 100.0 | PASS | [evidence/gif/TC-G9-2.gif](../evidence/gif/TC-G9-2.gif) |
-| 35 | TC-G11-1 | ปุ่ม CSV: คอลัมน์ถูกต้องและตัวเลขตรงกับตารางรายงาน | PASS | [evidence/gif/TC-G11-1.gif](../evidence/gif/TC-G11-1.gif) |
-| 36 | TC-G12-1 | สิทธิ์: staff2 ไม่เห็นของ U1 · admin1 ส่ง/แก้/ดูผลไม่ได้ · staff1 เปิด /telemetry ไม่ได้ · reviewer1 เห็นทั้งสองแผนก | PASS | [evidence/gif/TC-G12-1.gif](../evidence/gif/TC-G12-1.gif) |
-| 37 | TC-LB-1 | ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่ | PASS | [evidence/gif/TC-LB-1.gif](../evidence/gif/TC-LB-1.gif) |
-| 38 | TC-FAIL-1 | หยุด mock-ai-1 → รอ 10 วินาที → ส่ง 20 รายการ ได้ผลสุดท้ายไม่ใช่ ERROR ครบ | PASS | [evidence/gif/TC-FAIL-1.gif](../evidence/gif/TC-FAIL-1.gif) |
+| 17 | TC-R4-4 | ระดับฟังก์ชัน · gross `$ 0,00` → INVALID · `$ -5,00` → INVALID · `$ 0,01` → OK | PASS | [evidence/gif/TC-R4-4.gif](../evidence/gif/TC-R4-4.gif) |
+| 18 | TC-AUTH-1 | ล็อกอินได้ครบ 4 บัญชี ไปหน้าแรกของบทบาท · รหัสผิดเข้าไม่ได้ | PASS | [evidence/gif/TC-AUTH-1.gif](../evidence/gif/TC-AUTH-1.gif) |
+| 19 | TC-AUTH-2 | build-stamp แสดง (tag · mode · commit · เวลา UTC) | PASS | [evidence/gif/TC-AUTH-2.gif](../evidence/gif/TC-AUTH-2.gif) |
+| 20 | TC-HEALTH-1 | `GET /api/health` → 200 `{"status":"ok"}` โดยไม่ต้องล็อกอิน | PASS | [evidence/gif/TC-HEALTH-1.gif](../evidence/gif/TC-HEALTH-1.gif) |
+| 21 | TC-G1-1 | ชุด 30 ใบรับได้ ได้ผลครบ | PASS | [evidence/gif/TC-G1-1.gif](../evidence/gif/TC-G1-1.gif) |
+| 22 | TC-G1-2 | ชุด 31 ใบถูกปฏิเสธทั้งชุด ไม่มีรายการถูกบันทึก | PASS | [evidence/gif/TC-G1-2.gif](../evidence/gif/TC-G1-2.gif) |
+| 23 | TC-G1-3 | ไม่เลือกรูปเลยส่งไม่ได้ | PASS | [evidence/gif/TC-G1-3.gif](../evidence/gif/TC-G1-3.gif) |
+| 24 | TC-G2-1 | ไฟล์ขนาด 5×1024×1024 ไบต์พอดี รับได้ | PASS | [evidence/gif/TC-G2-1.gif](../evidence/gif/TC-G2-1.gif) |
+| 25 | TC-G2-2 | ไฟล์เกิน 5 MB เพียง 1 ไบต์ ปฏิเสธ | PASS | [evidence/gif/TC-G2-2.gif](../evidence/gif/TC-G2-2.gif) |
+| 26 | TC-G2-4 | ไฟล์ 5 MB − 1 ไบต์ (5,242,879) รับได้ | PASS | [evidence/gif/TC-G2-4.gif](../evidence/gif/TC-G2-4.gif) |
+| 27 | TC-G2-3 | ไฟล์ผิดชนิดแม้ 1 ไฟล์ ปฏิเสธทั้งชุด | PASS | [evidence/gif/TC-G2-3.gif](../evidence/gif/TC-G2-3.gif) |
+| 28 | TC-G3-1 | ชุดด่วน 5 ใบรับได้ data-urgent=true | PASS | [evidence/gif/TC-G3-1.gif](../evidence/gif/TC-G3-1.gif) |
+| 29 | TC-G3-2 | ชุดด่วน 6 ใบปฏิเสธทั้งชุด | PASS | [evidence/gif/TC-G3-2.gif](../evidence/gif/TC-G3-2.gif) |
+| 30 | TC-G3-3 | ชุดด่วน 1 ใบรับได้ data-urgent=true | PASS | [evidence/gif/TC-G3-3.gif](../evidence/gif/TC-G3-3.gif) |
+| 31 | TC-G4-1 | ด่วนก่อนปกติแต่ไม่ติดกันเกิน 4 ขณะมีปกติรอ | PASS | [evidence/gif/TC-G4-1.gif](../evidence/gif/TC-G4-1.gif) |
+| 32 | TC-G4-2 | ปกติ 3 + ด่วน 5 → ลำดับ `UUUUNUNN` (ด่วนติดกัน 3 → ด่วน · 4 → ปกติ) | PASS | [evidence/gif/TC-G4-2.gif](../evidence/gif/TC-G4-2.gif) |
+| 33 | TC-G4-3 | ปกติ 1 + ด่วน 10 → ลำดับ `UUUUNUUUUUU` (ไม่มีปกติรอ ด่วนติดกันเกิน 4 ได้) | PASS | [evidence/gif/TC-G4-3.gif](../evidence/gif/TC-G4-3.gif) |
+| 34 | TC-G5-1 | fail2 ได้ผลปกติที่ครั้งที่ 3 · poison ได้ ERROR ครั้งที่ 3 · รายการอื่นไม่กระทบ | PASS | [evidence/gif/TC-G5-1.gif](../evidence/gif/TC-G5-1.gif) |
+| 35 | TC-G6-1 | คิวปกติ 200 รับ · รายการที่ 201 ได้ 429 + Retry-After 60 · ชุดด่วนยังรับ | PASS | [evidence/gif/TC-G6-1.gif](../evidence/gif/TC-G6-1.gif) |
+| 36 | TC-G6-2 | P + n = 199 รับ · P = 199 ส่ง 10 → 429 + Retry-After 120 · telemetry-pending 199 | PASS | [evidence/gif/TC-G6-2.gif](../evidence/gif/TC-G6-2.gif) |
+| 37 | TC-G8-1 | แก้ผล: เหตุผล 9 ตัวอักษรไม่ได้ · 10 และ 11 ได้ · สถานะเดิมยังอยู่ · ผู้ส่งแก้ไม่ได้ | PASS | [evidence/gif/TC-G8-1.gif](../evidence/gif/TC-G8-1.gif) |
+| 38 | TC-G9-1 | อัตราปกติ 80.0 พอดี ไม่แดง · INVALID ไม่นับ · U2 ไม่มีงานแสดง NA | PASS | [evidence/gif/TC-G9-1.gif](../evidence/gif/TC-G9-1.gif) |
+| 39 | TC-G10-1 | อัตราปกติ 79.9 (ต่ำกว่า 80.0) แดง | PASS | [evidence/gif/TC-G10-1.gif](../evidence/gif/TC-G10-1.gif) |
+| 40 | TC-G10-2 | อัตราปกติ 81.8 (สูงกว่า 80.0) ไม่แดง · ปัดครึ่งขึ้น 1/16 → 6.3 | PASS | [evidence/gif/TC-G10-2.gif](../evidence/gif/TC-G10-2.gif) |
+| 41 | TC-G10-3 | อัตราปกติ 80.1 (109 ÷ 136) ไม่แดง | PASS | [evidence/gif/TC-G10-3.gif](../evidence/gif/TC-G10-3.gif) |
+| 42 | TC-G9-3 | 4 OK + 1 ALERT + 2 ERROR + 1 INVALID → 80.0 · n-error 2 · CSV `8,4,0,1,1,2,80.0` | PASS | [evidence/gif/TC-G9-3.gif](../evidence/gif/TC-G9-3.gif) |
+| 43 | TC-G9-2 | อัตราปกติเปลี่ยนตามการแก้ผล (ใช้สถานะหลังแก้) 90.0 → 100.0 | PASS | [evidence/gif/TC-G9-2.gif](../evidence/gif/TC-G9-2.gif) |
+| 44 | TC-G11-1 | ปุ่ม CSV: คอลัมน์ถูกต้องและตัวเลขตรงกับตารางรายงาน | PASS | [evidence/gif/TC-G11-1.gif](../evidence/gif/TC-G11-1.gif) |
+| 45 | TC-G12-1 | สิทธิ์: staff2 ไม่เห็นของ U1 · admin1 ส่ง/แก้/ดูผลไม่ได้ · staff1 เปิด /telemetry ไม่ได้ · reviewer1 เห็นทั้งสองแผนก | PASS | [evidence/gif/TC-G12-1.gif](../evidence/gif/TC-G12-1.gif) |
+| 46 | TC-G12-2 | reviewer1: /submit → /login · POST /api/batches 403 · /telemetry เปิดได้ (คงพฤติกรรม EXP-10) | PASS | [evidence/gif/TC-G12-2.gif](../evidence/gif/TC-G12-2.gif) |
+| 47 | TC-G12-3 | staff: API report/csv/telemetry/override 403 · ภาพตัวเอง 200 · staff2 ดึงภาพ U1 ได้ 404 | PASS | [evidence/gif/TC-G12-3.gif](../evidence/gif/TC-G12-3.gif) |
+| 48 | TC-G12-4 | admin1: /results /report → /login · API 403 · ไม่ล็อกอิน: หน้า → /login · API 8 เส้น → 401 | PASS | [evidence/gif/TC-G12-4.gif](../evidence/gif/TC-G12-4.gif) |
+| 49 | TC-LB-1 | ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่ | PASS | [evidence/gif/TC-LB-1.gif](../evidence/gif/TC-LB-1.gif) |
+| 50 | TC-FAIL-1 | หยุด mock-ai-1 → รอ 10 วินาที → ส่ง 20 รายการ ได้ผลสุดท้ายไม่ใช่ ERROR ครบ | PASS | [evidence/gif/TC-FAIL-1.gif](../evidence/gif/TC-FAIL-1.gif) |
 
 ## 3. ข้อบกพร่องที่พบระหว่างการรัน (Defect table)
 
-ระหว่างพัฒนาชุดทดสอบมีเหตุที่ทำให้ Test Case ล้มหรือผลไม่ตรง 6 เรื่อง ทุกเรื่องแก้แล้ว และรอบสุดท้ายผ่านครบ 38 ข้อ · จัดประเภทตามระยะ D4: **เว็บผิด** (บั๊กหรือช่องโหว่ของเว็บ/คอนฟิก) · **แผนผิด** (Test Plan/ข้อมูลที่คาดหวังผิด) · **สคริปต์ผิด** (สคริปต์ Playwright ผิด)
+ระหว่างพัฒนาชุดทดสอบมีเหตุที่ทำให้ Test Case ล้มหรือผลไม่ตรง 6 เรื่อง ทุกเรื่องแก้แล้ว และรอบสุดท้ายผ่านครบ 50 ข้อ · จัดประเภทตามระยะ D4: **เว็บผิด** (บั๊กหรือช่องโหว่ของเว็บ/คอนฟิก) · **แผนผิด** (Test Plan/ข้อมูลที่คาดหวังผิด) · **สคริปต์ผิด** (สคริปต์ Playwright ผิด)
 
 | # | พบที่ | อาการ | สาเหตุ | ประเภท | การแก้ไข | สถานะ |
 |---|---|---|---|---|---|---|
@@ -74,11 +86,13 @@
 
 สรุปตามประเภท: เว็บผิด 3 (D-3 · D-4 · D-6) · แผนผิด 1 (D-5) · สคริปต์ผิด 2 (D-1 · D-2) · ข้อบกพร่องที่ยังเปิดอยู่ 0
 
+รอบแก้ผลตรวจไขว้ D3 (12 TC ใหม่): ทุกข้อผ่านตั้งแต่รอบแรกในโหมดปกติ ไม่มี TC ล้ม จึงไม่มีข้อบกพร่องใหม่ในตาราง · ไม่ได้แก้โค้ดเว็บ · ประเด็นที่ข้อกำหนดไม่ชัด 2 เรื่อง (`reviewer1` เปิด `/telemetry` ได้ · ภาพข้ามแผนกได้ 404 แทน 403) คงพฤติกรรมไว้และบันทึกใน [TEST-PLAN §5](TEST-PLAN.md)
+
 บันทึกความจำกัด: ในโฟลเดอร์ส่งงานไม่มีล็อกดิบของรอบที่ล้มระหว่างพัฒนา รายละเอียดอาการสรุปจากการแก้ไขที่ทำ ไม่ใช่การคัดลอกจากล็อก
 
 ## 4. สิ่งที่รายงานนี้ไม่ได้ครอบคลุม
 
 - NFR-01 ถึง NFR-06 (`acc_all` · p95 `ttft_ms` · p5 `speed_tps` · error rate · เงื่อนไขการวัด) และ NFR-13 ต้องวัดบน GPU ในระยะ M/C ยังไม่ได้ทำ
-- ค่าขอบที่ยังไม่มี TC: G2 (5 MB − 1) · G3 (ด่วน 1) · G6 (P + n = 199) · G10 (80.1) · R4 (`gross_c` = 0 / ติดลบ) · ดู [TEST-PLAN §5](TEST-PLAN.md)
+- ค่าขอบของกติกากลางครบแล้ว (เติมในรอบ D3) · R4 `gross_c` = 0 / ติดลบ ทดสอบได้เฉพาะระดับฟังก์ชัน (TC-R4-4) เพราะ mock ส่งค่านี้ไม่ได้ · ดู [TEST-PLAN §5](TEST-PLAN.md)
 - การแปลงยอดเงินรูปแบบอื่นนอกจาก `$ N,NN` และคำตอบของโมเดลที่ผิดรูป ยังไม่มี TC
-- การสำรวจเชิงสำรวจ (D1) และการตรวจไขว้แผน (D3) ยังไม่ได้ทำ
+- ผลการสำรวจ (D1) อยู่ใน [EXPLORATION.md](EXPLORATION.md) · ผลตรวจไขว้แผน (D3) อยู่ใน [PLAN-REVIEW.md](PLAN-REVIEW.md) · ข้อรุนแรงกลาง/ต่ำของ D3 ที่ยังไม่แก้ดูในไฟล์นั้น
