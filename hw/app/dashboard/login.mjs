@@ -9,13 +9,14 @@ const browser = await chromium.launch({ headless: false });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 await page.goto('https://cloud.vast.ai/instances/');
-console.log('ล็อกอินในหน้าต่างที่เปิดขึ้น (รอได้สูงสุด 10 นาที) …');
+console.log(`ล็อกอินในหน้าต่างที่เปิดขึ้น (รอได้สูงสุด 10 นาที) · บันทึกทันที: touch ${out}.save`);
 const t0 = Date.now();
 while (Date.now() - t0 < 600000) {
   await page.waitForTimeout(3000);
-  const loggedIn = await page.evaluate(() => /instances/i.test(location.pathname) && !document.querySelector('input[type="password"]')
-    && /instance/i.test(document.body.innerText) && !/log ?in|sign ?in/i.test(document.title)).catch(() => false);
+  const loggedIn = await page.evaluate(() => !document.querySelector('input[type="password"]') && /instances/i.test(location.href)
+    && /\$\s?\d|credit|balance|billing/i.test(document.body.innerText)).catch(() => false);
   if (loggedIn && Date.now() - t0 > 15000) break;
+  if (fs.existsSync(out + '.save')) { fs.unlinkSync(out + '.save'); break; }   // touch <out>.save เพื่อบันทึกทันที
 }
 await ctx.storageState({ path: out }); fs.chmodSync(out, 0o600);
 console.log('บันทึก storage state แล้ว:', out);
