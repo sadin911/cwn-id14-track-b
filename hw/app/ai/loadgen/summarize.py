@@ -22,8 +22,8 @@ for cfg in ("c1", "c2", "c3"):
         ttft = p_nearest([(ts(r["t_first"]) - ts(r["t_start"])) * 1000 for r in ok], 0.95)
         spd = p_nearest([(r["completion_tokens"] - 1) / max(ts(r["t_end"]) - ts(r["t_first"]), 0.001) for r in ok], 0.05)
         levels.append({"n": n, "run": run, "requests": len(cnt), "error_rate_pct": round(err, 4), "throughput_rps": round(len(ok) / 60, 4),
-                       "tokens_per_s": round(sum(r["completion_tokens"] for r in ok) / 60, 2), "p95_ttft_ms": round(ttft, 2) if ttft is not None else None,
-                       "p5_speed_tps": round(spd, 3) if spd is not None else None,
+                       "tokens_per_s": round(sum(r["completion_tokens"] for r in ok) / 60, 2), "ttft_p95_ms": round(ttft, 2) if ttft is not None else None,
+                       "speed_p5_tps": round(spd, 3) if spd is not None else None,
                        "pass": bool(ok) and ttft <= SLO["p95_ttft_ms"] and spd >= SLO["p5_speed_tps"] and err < 1.0})
     out[cfg] = {"capacity": max([l["n"] for l in levels if l["run"] == 1 and l["pass"]], default=0), "levels": levels}
 fo = [r for r in rows if r["config"] == "failover" and r.get("run", 1) == 1]   # hw_checker ใช้รอบแรก
