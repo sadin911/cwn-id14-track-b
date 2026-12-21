@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><title>Live Training Dashboard</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171e26; --line:#2a3440; --text:#e6edf3; --mute:#8b98a5; --a:#4cc2ff; --b:#ff8a4c; --c:#7ee787; --bad:#ff6b6b; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1280px; height:720px; overflow:hidden; background:var(--bg); color:var(--text); font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  header { height:44px; display:flex; align-items:center; gap:18px; padding:0 14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; font-weight:600; }
+  header .sp { flex:1; } .kv b { color:var(--mute); font-weight:400; margin-right:4px; }
+  #clock { font-size:17px; color:var(--a); }
+  #phase { padding:2px 8px; border-radius:10px; background:#24313d; color:var(--c); }
+  main { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; padding:8px; height:676px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; min-height:0; }
+  h2 { font-size:12px; color:var(--mute); font-weight:500; margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+  #vast { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#0b0f13; border-radius:4px; overflow:hidden; color:var(--mute); }
+  #vast img { width:100%; height:100%; object-fit:contain; }
+  .gpu { margin:6px 0 10px; } .gpu .t { display:flex; justify-content:space-between; }
+  .bar { height:14px; background:#0b0f13; border-radius:3px; overflow:hidden; margin-top:3px; } .bar i { display:block; height:100%; }
+  canvas { flex:1; min-height:0; width:100%; }
+  .big { font-size:30px; } .row { display:flex; gap:18px; align-items:baseline; margin:4px 0; }
+  .mute { color:var(--mute); } .bad { color:var(--bad); } #err { color:var(--bad); }
+</style></head>
+<body>
+<header>
+  <h1>Live Training Dashboard</h1><span id="tag" class="kv"></span>
+  <span class="kv"><b>nonce</b><span id="nonce">-</span></span>
+  <span class="kv"><b>evidence</b><span id="sha">-</span></span>
+  <span id="phase">-</span><span id="err"></span><span class="sp"></span><span id="clock">--:--:--</span>
+</header>
+<main>
+  <section><h2>1 · Vast.ai Instances</h2><div id="vast">ยังไม่มีภาพ</div></section>
+  <section><h2>2 · nvidia-smi</h2><div id="gpus" class="mute">รอข้อมูล</div></section>
+  <section><h2>3 · Loss และตัวชี้วัด</h2><canvas id="chart" width="610" height="290"></canvas></section>
+  <section><h2>4 · Eval progress</h2><div id="eval" class="mute">รอข้อมูล</div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+function tick() { const d = new Date(); $('clock').textContent = `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`; }
+setInterval(tick, 250); tick();
+fetch('/config').then(r => r.json()).then(c => { $('nonce').textContent = c.nonce; $('tag').textContent = c.tag; });
+function refreshVast() { const img = new Image(); img.onload = () => { $('vast').replaceChildren(img); }; img.src = '/vast.jpg?t=' + Date.now(); }
+setInterval(refreshVast, 5000); refreshVast();
+
+function gpusHtml(g) {
+  if (!g.length) return '<span class="mute">ไม่พบ nvidia-smi</span>';
+  return g.map(x => `<div class="gpu"><div class="t"><span>GPU ${x.index} · ${x.name}</span><span>${x.temp}°C ${x.power ?? '-'} W</span></div>
+    <div class="t mute"><span>util ${x.util.toFixed(0)}%</span><span>mem ${(x.mem_used/1024).toFixed(1)} / ${(x.mem_total/1024).toFixed(1)} GB</span></div>
+    <div class="bar"><i style="width:${x.util}%;background:var(--a)"></i></div>
+    <div class="bar"><i style="width:${100*x.mem_used/x.mem_total}%;background:var(--b)"></i></div></div>`).join('');
+}
+
+function drawChart(train, val, label) {
+  const c = $('chart'), ctx = c.getContext('2d'), W = c.width, H = c.height, L = 46, R = 46, T = 18, B = 24;
+  ctx.clearRect(0, 0, W, H); ctx.font = '11px ui-monospace,Menlo,monospace';
+  if (!train.length) { ctx.fillStyle = '#8b98a5'; ctx.fillText('ยังไม่มี train-log.csv', L, H / 2); return; }
+  const xs = train.map(r => +r.step), maxX = Math.max(...xs, ...val.map(r => +r.step), 1);
+  const losses = [...train.map(r => +r.train_loss), ...val.map(r => +r.val_loss)].filter(Number.isFinite);
+  const maxY = Math.max(...losses) * 1.05, minY = 0;
+  const mets = val.map(r => +r.val_metric).filter(Number.isFinite), maxM = Math.max(...mets, 1e-9) > 1.5 ? 100 : 1;
+  const X = (s) => L + (W - L - R) * s / maxX, Y = (v) => T + (H - T - B) * (1 - (v - minY) / (maxY - minY || 1)), Y2 = (v) => T + (H - T - B) * (1 - v / maxM);
+  ctx.strokeStyle = '#2a3440'; ctx.fillStyle = '#8b98a5'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * i / 4; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillText((maxY * (1 - i / 4)).toFixed(2), 4, y + 4); ctx.fillText((maxM * (1 - i / 4)).toFixed(maxM > 1 ? 0 : 2), W - R + 6, y + 4); }
+  ctx.fillText('step ' + maxX, W - R - 60, H - 6);
+  const line = (pts, color, w, dots) => { ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = w; ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+    if (dots) pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }); };
+  line(train.map(r => [X(+r.step), Y(+r.train_loss)]), '#4cc2ff', 1.2, false);
+  line(val.map(r => [X(+r.step), Y(+r.val_loss)]), '#ff8a4c', 2, true);
+  line(val.map(r => [X(+r.step), Y2(+r.val_metric)]), '#7ee787', 2, true);
+  const last = train.at(-1), lv = val.at(-1);
+  ctx.fillStyle = '#4cc2ff'; ctx.fillText(`train_loss ${(+last.train_loss).toFixed(3)} (epoch ${last.epoch})`, L + 4, T - 4);
+  ctx.fillStyle = '#ff8a4c'; ctx.fillText(`val_loss ${lv ? (+lv.val_loss).toFixed(3) : '-'}`, L + 250, T - 4);
+  ctx.fillStyle = '#7ee787'; ctx.fillText(`${label} ${lv ? (+lv.val_metric).toFixed(maxM > 1 ? 1 : 4) : '-'}`, L + 390, T - 4);
+}
+
+function evalHtml(e) {
+  const part = (name, x) => {
+    const ups = Object.entries(x.upstreams || {}).map(([u, n]) => `${u} <b>${n}</b>`).join(' · ') || '-';
+    return `<div style="margin-bottom:12px"><div class="mute">${name}</div>
+      <div class="row"><span class="big">${x.done} / ${e.total}</span><span class="${x.errors ? 'bad' : ''}">errors ${x.errors}</span></div>
+      <div class="bar"><i style="width:${e.total ? 100 * x.done / e.total : 0}%;background:var(--c)"></i></div>
+      <div class="mute" style="margin-top:4px">upstream: ${ups}</div></div>`;
+  };
+  return part('baseline_predictions.jsonl', e.baseline) + part('predictions.jsonl (trained)', e.trained);
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch('/status', { cache: 'no-store' })).json();
+    if (s.error) throw new Error(s.error);
+    $('err').textContent = ''; $('phase').textContent = s.phase; $('sha').textContent = s.evidence_sha;
+    $('gpus').innerHTML = gpusHtml(s.gpus || []); $('gpus').className = '';
+    drawChart(s.train || [], s.val || [], s.metric_label || 'val metric');
+    $('eval').innerHTML = evalHtml(s.eval); $('eval').className = '';
+  } catch (e) { $('err').textContent = '⚠ ' + e.message.slice(0, 60); }
+}
+setInterval(poll, 2000); poll();
+</script>
+</body></html>
