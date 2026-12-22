@@ -19,6 +19,7 @@ services:
       BUG_MODE: ${BUG_MODE:-0}
       STUDENT_TAG: ${STUDENT_TAG:-hw-14b-xijki3}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}   # ว่าง = สุ่มครั้งแรกแล้วเก็บใน settings
       VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
       GIT_COMMIT: ${GIT_COMMIT:-dev}
     restart: unless-stopped

@@ -9,7 +9,9 @@ export const cfg = {
   commit: (process.env.GIT_COMMIT || 'dev').slice(0, 7),
   instanceId: process.env.VAST_INSTANCE_ID || '',
   dbUrl: process.env.DATABASE_URL || 'postgres://hw:hw@db:5432/hw',
-  secret: process.env.SESSION_SECRET || 'hw-session-secret-change-me',
+  // Session secret is supplied by deployment or persisted by the database layer.
+  // Never fall back to a source-controlled signing key.
+  secret: process.env.SESSION_SECRET || '',
   password: process.env.SEED_PASSWORD || (process.env.AI_MODE === 'gpu' ? '' : 'Hw-test-pass'),
   timeoutMs: 60000,
   workers: 8,

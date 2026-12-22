@@ -8,11 +8,11 @@
 |---|---|
 | โหมดที่ทดสอบ | โหมดจำลอง (`AI_MODE=mock`) · `BUG_MODE=0` · `MOCK_DELAY_MS=200` |
 | เครื่องมือ | Playwright (`@playwright/test`) · `workers=1` · `retries=0` |
-| Test Case ทั้งหมด | 50 (`rules.spec.js` 17 · `system.spec.js` 33) · เพิ่ม 12 ข้อในรอบแก้ผลตรวจไขว้ D3: TC-R4-4 · TC-HEALTH-1 · TC-G2-4 · TC-G3-3 · TC-G4-2 · TC-G4-3 · TC-G6-2 · TC-G10-3 · TC-G9-3 · TC-G12-2 · TC-G12-3 · TC-G12-4 (ดู [PLAN-REVIEW.md](PLAN-REVIEW.md)) |
-| **ผ่าน / ไม่ผ่าน** | **50 / 0** (ผ่าน 100%) · รันวันที่ 2026-12-22 |
-| เวลารันรอบที่ผ่านครบ | 2.4 นาที (รวมวิดีโอทุกข้อ · รอบก่อน D3 38 ข้อ 1.2 นาที) |
-| หลักฐาน | GIF 50 ไฟล์ `hw/evidence/gif/TC-*.gif` (แปลงจากวิดีโอ Playwright ด้วย `hw/test/make-gifs.sh`) |
-| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 46 ข้อ) |
+| Test Case ทั้งหมด | 61 (`rules.spec.js` 17 · `system.spec.js` 33 · `hardening.spec.js` 6 · `gaps.spec.js` 5) |
+| **ผ่าน / ไม่ผ่าน** | **61 / 0** (ผ่าน 100%) · รันบนเครื่องโฮสต์ |
+| เวลารันรอบที่ผ่านครบ | 3.1 นาที (รวมวิดีโอทุกข้อ · เริ่ม 2026-12-22T02:53:49Z · ล็อกรายข้อ [`HOST-RUN.log`](../HOST-RUN.log)) |
+| หลักฐาน | GIF 61 ไฟล์ `hw/evidence/gif/TC-*.gif` จากการรันรอบเดียวกับล็อก |
+| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 57 · 3.2 นาที) |
 
 หมายเหตุ: ไฟล์นี้ไม่มีเวลาต่อ Test Case เพราะบันทึกเฉพาะสรุปรวม
 
@@ -70,8 +70,19 @@
 | 48 | TC-G12-4 | admin1: /results /report → /login · API 403 · ไม่ล็อกอิน: หน้า → /login · API 8 เส้น → 401 | PASS | [evidence/gif/TC-G12-4.gif](../evidence/gif/TC-G12-4.gif) |
 | 49 | TC-LB-1 | ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่ | PASS | [evidence/gif/TC-LB-1.gif](../evidence/gif/TC-LB-1.gif) |
 | 50 | TC-FAIL-1 | หยุด mock-ai-1 → รอ 10 วินาที → ส่ง 20 รายการ ได้ผลสุดท้ายไม่ใช่ ERROR ครบ | PASS | [evidence/gif/TC-FAIL-1.gif](../evidence/gif/TC-FAIL-1.gif) |
+| 51 | TC-FIX-1 | EXP-01 · รีสตาร์ต `web` ขณะมี `PROCESSING` → กลับเข้าคิวจนจบ · ครบ 3 ครั้งเป็น `ERROR` | PASS | [evidence/gif/TC-FIX-1.gif](../evidence/gif/TC-FIX-1.gif) |
+| 52 | TC-FIX-2 | EXP-02 · คุกกี้ของเซสชันจริงที่ลงนามด้วย secret เก่าในซอร์ส → 401 | PASS | [evidence/gif/TC-FIX-2.gif](../evidence/gif/TC-FIX-2.gif) |
+| 53 | TC-FIX-3 | EXP-03 · อายุคุกกี้ 8 ชม. · ออกจากระบบแล้วคุกกี้เดิม → 401 · เซสชันหมดอายุใน DB → 401 · เบราว์เซอร์ที่ 2 ไม่หลุด | PASS | [evidence/gif/TC-FIX-3.gif](../evidence/gif/TC-FIX-3.gif) |
+| 54 | TC-FIX-4 | EXP-04 · upstream ล้มทั้งคู่ `/telemetry` ไม่มีแถว `ai` | PASS | [evidence/gif/TC-FIX-4.gif](../evidence/gif/TC-FIX-4.gif) |
+| 55 | TC-FIX-5 | EXP-05 · id ผิดรูป 400 · ไม่มีอยู่ 404 (override · image) | PASS | [evidence/gif/TC-FIX-5.gif](../evidence/gif/TC-FIX-5.gif) |
+| 56 | TC-FIX-6 | EXP-06 · วันที่ไม่มีจริง 400 (JSON · CSV) | PASS | [evidence/gif/TC-FIX-6.gif](../evidence/gif/TC-FIX-6.gif) |
+| 57 | TC-GAP-1 | Test API ไม่มีหรือผิด `X-Test-Key` → 403 | PASS | [evidence/gif/TC-GAP-1.gif](../evidence/gif/TC-GAP-1.gif) |
+| 58 | TC-GAP-2 | ไฟล์ `.jpg` ที่เนื้อหาเป็น PDF ถูกปฏิเสธทั้งชุด | PASS | [evidence/gif/TC-GAP-2.gif](../evidence/gif/TC-GAP-2.gif) |
+| 59 | TC-GAP-3 | แก้ผลขณะ `QUEUED` → 409 · เสร็จแล้วแก้ได้ | PASS | [evidence/gif/TC-GAP-3.gif](../evidence/gif/TC-GAP-3.gif) |
+| 60 | TC-GAP-4 | เลือก `report-date` วันอื่น → 0 รายการ · `NA` | PASS | [evidence/gif/TC-GAP-4.gif](../evidence/gif/TC-GAP-4.gif) |
+| 61 | TC-GAP-5 | ประวัติการแก้ผ่าน API · รายการ `fail2` สำเร็จครั้งที่ 3 | PASS | [evidence/gif/TC-GAP-5.gif](../evidence/gif/TC-GAP-5.gif) |
 
-### 2.1 Test Case โหมด GPU (รันนอกชุด Playwright · ไม่นับรวมใน 50 ข้อ)
+### 2.1 Test Case โหมด GPU (รันนอกชุด Playwright · ไม่นับรวมใน 61 ข้อ)
 
 | TC | ส่วน | ผลที่ได้ | ผล | หลักฐาน |
 |---|---|---|---|---|
@@ -83,7 +94,7 @@
 
 ## 3. ข้อบกพร่องที่พบระหว่างการรัน (Defect table)
 
-ระหว่างพัฒนาชุดทดสอบมีเหตุที่ทำให้ Test Case ล้มหรือผลไม่ตรง 6 เรื่อง ทุกเรื่องแก้แล้ว และรอบสุดท้ายผ่านครบ 50 ข้อ · จัดประเภทตามระยะ D4: **เว็บผิด** (บั๊กหรือช่องโหว่ของเว็บ/คอนฟิก) · **แผนผิด** (Test Plan/ข้อมูลที่คาดหวังผิด) · **สคริปต์ผิด** (สคริปต์ Playwright ผิด)
+ระหว่างพัฒนาชุดทดสอบมีเหตุที่ทำให้ Test Case ล้มหรือผลไม่ตรง 6 เรื่อง ทุกเรื่องแก้แล้ว และรอบสุดท้ายผ่านครบ 61 ข้อ · จัดประเภทตามระยะ D4: **เว็บผิด** (บั๊กหรือช่องโหว่ของเว็บ/คอนฟิก) · **แผนผิด** (Test Plan/ข้อมูลที่คาดหวังผิด) · **สคริปต์ผิด** (สคริปต์ Playwright ผิด)
 
 | # | พบที่ | อาการ | สาเหตุ | ประเภท | การแก้ไข | สถานะ |
 |---|---|---|---|---|---|---|
@@ -99,6 +110,21 @@
 รอบแก้ผลตรวจไขว้ D3 (12 TC ใหม่): ทุกข้อผ่านตั้งแต่รอบแรกในโหมดปกติ ไม่มี TC ล้ม จึงไม่มีข้อบกพร่องใหม่ในตาราง · ไม่ได้แก้โค้ดเว็บ · ประเด็นที่ข้อกำหนดไม่ชัด 2 เรื่อง (`reviewer1` เปิด `/telemetry` ได้ · ภาพข้ามแผนกได้ 404 แทน 403) คงพฤติกรรมไว้และบันทึกใน [TEST-PLAN §5](TEST-PLAN.md)
 
 บันทึกความจำกัด: ในโฟลเดอร์ส่งงานไม่มีล็อกดิบของรอบที่ล้มระหว่างพัฒนา รายละเอียดอาการสรุปจากการแก้ไขที่ทำ ไม่ใช่การคัดลอกจากล็อก
+
+### ข้อบกพร่องจากการทดสอบเชิงสำรวจ (D1) ที่แก้แล้ว
+
+| # | พบที่ | ประเภท | การแก้ | ยืนยันด้วย |
+|---|---|---|---|---|
+| EXP-01 | รายการค้าง `PROCESSING` หลังรีสตาร์ต `web` | **เว็บผิด** | `dispatcher.js` คืนรายการค้างก่อนเปิด worker | TC-FIX-1 |
+| EXP-02 | secret ของคุกกี้อยู่ในซอร์ส | **เว็บผิด** | ส่ง `SESSION_SECRET` จาก compose · ถ้าไม่ตั้งจะสุ่มแล้วเก็บในฐานข้อมูล | TC-FIX-2 |
+| EXP-03 | คุกกี้ใช้ได้หลังออกจากระบบ และไม่หมดอายุ | **เว็บผิด** | ตาราง `sessions` อายุ 8 ชั่วโมง | TC-FIX-3 |
+| EXP-04 | แถว upstream ปลอม `ai` | **เว็บผิด** | บันทึกเฉพาะ `host:port` | TC-FIX-4 |
+| EXP-05 | id ผิดได้ 500 หรือ 409 | **เว็บผิด** | `lib/ids.js` ใช้ใน override และ image | TC-FIX-5 |
+| EXP-06 | วันที่ไม่มีจริงได้ 500 | **เว็บผิด** | ตรวจวันจริงก่อน query | TC-FIX-6 |
+| EXP-08 | `conf_pct` เป็น `null` หรือ 100 เมื่อ logprob ผิด | **เว็บผิด** | `problem.js` ให้เป็น 0 | unit test |
+| D-R2-1 | TC-FIX-2 แยกไม่ออกว่า secret เป็นค่าเก่าหรือไม่ | **สคริปต์ผิด** | ใส่แถวเซสชันจริงก่อนทดสอบ | ตั้ง secret กลับเป็นค่าเก่าแล้ว TC-FIX-2 ล้ม (ได้ 200) |
+
+TC-FIX ทั้ง 6 ข้อล้มเมื่อรันกับเว็บรุ่นก่อนแก้ · TC-FIX-2 ล้มเพราะรุ่นเก่าไม่มีตาราง `sessions` จึงใช้การตั้ง secret กลับเป็นค่าเก่าเป็นหลักฐานแทน · unit test `node --test test/unit/*.test.mjs` ผ่าน 11/11
 
 ## 4. สิ่งที่รายงานนี้ไม่ได้ครอบคลุม
 

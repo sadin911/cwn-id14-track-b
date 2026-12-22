@@ -23,8 +23,12 @@ export function interpretRaw(raw) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
   let conf = 0;
   if (Array.isArray(raw.logprobs) && raw.logprobs.length) {
-    const sum = raw.logprobs.reduce((a, t) => a + Number(t.logprob || 0), 0);
-    conf = Math.max(0, Math.min(100, Math.floor(Math.exp(sum) * 100 + 1e-9)));
+    // logprob ที่ไม่ใช่ตัวเลขจำกัด (null · NaN · Infinity · สตริง) = ไม่มีความมั่นใจ → conf_pct 0
+    if (raw.logprobs.every((t) => t && typeof t.logprob === 'number' && Number.isFinite(t.logprob))) {
+      const sum = raw.logprobs.reduce((a, t) => a + t.logprob, 0);
+      const c = Math.floor(Math.exp(sum) * 100 + 1e-9);
+      conf = Number.isFinite(c) ? Math.max(0, Math.min(100, c)) : 0;
+    }
   }
   return {
     invoice_no: text(o.invoice_no), invoice_date: text(o.invoice_date), seller: text(o.seller), client: text(o.client),

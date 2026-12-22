@@ -1,0 +1,75 @@
+▶ run invoiceflow-r2-20261222-091313 · run directory /workspace/.agent-team/invoiceflow-r2-20261222-091313
+· บัญชีที่อนุญาต: cyolo1, cyolo2, yolo1, yolo2
+· ใช้ผลตรวจความพร้อม (เรียกจริง) จาก cache ≤10 นาที: cyolo1=พร้อม@09:12:56, cyolo2=พร้อม@09:12:56, yolo1=พร้อม@09:12:54, yolo2=พร้อม@09:12:54
+· แผน: B01→cyolo1, B02→yolo/cyolo/yolo, B03→cyolo2, B04→yolo/cyolo, B08→yolo1, B05→yolo2, B06→cyolo1, B07→cyolo2, B10→yolo1, B09→cyolo1, B11→yolo/cyolo, B12→cyolo2
+▶ B01 → cyolo1 (gpt-6-luna/low)
+✔ B01 ← cyolo1 58.3s in=312722 out=2277 
+▶ B07 → cyolo2 (gpt-6-luna/medium)
+▶ B03 → cyolo2 (gpt-6-luna/medium)
+▶ B10 → yolo1 (sonnet/medium)
+▶ B06 → cyolo1 (gpt-6-luna/medium)
+▶ B08 → yolo1 (sonnet/medium)
+▶ B04#w1 → yolo2 (opus/high)
+▶ B02#A → yolo2 (sonnet/medium)
+▶ B02#B → cyolo1 (gpt-6-luna/medium)
+✔ B02#B ← cyolo1 21.1s in=32640 out=540 
+✔ B03 ← cyolo2 30.1s in=90820 out=737 
+✔ B06 ← cyolo1 35.8s in=88035 out=1213 
+✔ B02#A ← yolo2 37.8s in=6 out=3755 
+▶ B02#judge → yolo1 (sonnet/medium)
+✔ B07 ← cyolo2 39.8s in=72390 out=1409 
+✔ B10 ← yolo1 47.1s in=14 out=5679 
+✔ B08 ← yolo1 52.9s in=14 out=5520 
+✔ B02#judge ← yolo1 23.8s in=4 out=3858 
+▶ B05 → yolo2 (opus/high)
+✔ B04#w1 ← yolo2 274.3s in=36 out=10127 
+▶ B04#r1 → cyolo2 (gpt-6-luna/high)
+✔ B04#r1 ← cyolo2 28.7s in=57205 out=1142 
+▶ B04#w2 → yolo1 (opus/high)
+✔ B04#w2 ← yolo1 161.3s in=26 out=8518 
+▶ B04#r2 → cyolo2 (gpt-6-luna/high)
+✔ B04#r2 ← cyolo2 35.3s in=110322 out=1271 
+✔ B04 APPROVED ในรอบ 2
+✔ B05 ← yolo2 594.0s in=12 out=2767 
+▶ B09 → cyolo1 (gpt-6-luna/high)
+✔ B09 ← cyolo1 128.4s in=332294 out=6204 
+▶ B11#w1 → yolo1 (opus/high)
+✔ B11#w1 ← yolo1 271.4s in=50 out=33525 
+▶ B11#r1 → cyolo1 (gpt-6-luna/high)
+✔ B11#r1 ← cyolo1 71.9s in=154836 out=3410 
+▶ B11#w2 → yolo2 (opus/high)
+✔ B11#w2 ← yolo2 112.0s in=20 out=12273 
+▶ B11#r2 → cyolo1 (gpt-6-luna/high)
+✔ B11#r2 ← cyolo1 82.2s in=204700 out=3790 
+▶ B11#w3 → yolo2 (opus/high)
+✔ B11#w3 ← yolo2 90.5s in=22 out=10231 
+▶ B11#r3 → cyolo1 (gpt-6-luna/high)
+✔ B11#r3 ← cyolo1 46.8s in=122722 out=2045 
+✘ B11: ไม่ได้ APPROVED ภายใน max_rounds=3
+⛔ B12 ถูกบล็อกเพราะ B11
+
+## สรุป run invoiceflow-r2-20261222-091313
+run directory: /workspace/.agent-team/invoiceflow-r2-20261222-091313
+
+| งาน | บัญชี | รุ่น/effort | เวลา s | input tokens | output tokens | สถานะ |
+|---|---|---|---|---|---|---|
+| B01 | cyolo1 | gpt-6-luna/low | 58.3 | 312722 | 2277 | ok |
+| B02 | cyolo1,yolo1,yolo2 | gpt-6-luna/medium,sonnet/medium | 61.7 | 32650 | 8153 | ok |
+| B03 | cyolo2 | gpt-6-luna/medium | 30.1 | 90820 | 737 | ok |
+| B04 | cyolo2,yolo1,yolo2 | gpt-6-luna/high,opus/high | 499.7 | 167589 | 21058 | ok (APPROVED รอบ 2 โดย cyolo2) |
+| B08 | yolo1 | sonnet/medium | 52.9 | 14 | 5520 | ok |
+| B05 | yolo2 | opus/high | 594.0 | 12 | 2767 | ok |
+| B06 | cyolo1 | gpt-6-luna/medium | 35.9 | 88035 | 1213 | ok |
+| B07 | cyolo2 | gpt-6-luna/medium | 39.8 | 72390 | 1409 | ok |
+| B10 | yolo1 | sonnet/medium | 47.1 | 14 | 5679 | ok |
+| B09 | cyolo1 | gpt-6-luna/high | 128.4 | 332294 | 6204 | ok |
+| B11 | cyolo1,yolo1,yolo2 | gpt-6-luna/high,opus/high | 674.6 | 482350 | 65274 | bad_output: ไม่ได้ APPROVED ภายใน max_rounds=3 |
+| B12 | cyolo2 | - | 0 | 0 | 0 | blocked: งานที่ต้องรอ B11 ล้ม/ไม่ผ่าน จึงไม่รัน |
+
+โควตาของบัญชีที่ใช้:
+| บัญชี | โควตาล่าสุด |
+|---|---|
+| cyolo1 | week 3% (ข้อมูล 2026-12-22 09:14) |
+| cyolo2 | week 3% (ข้อมูล 2026-12-22 09:14) |
+| yolo1 | session 41% · week 21% (ข้อมูล 2026-12-22 09:33) |
+| yolo2 | session 43% · week 22% (ข้อมูล 2026-12-22 09:37) |

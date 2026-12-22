@@ -1,0 +1,184 @@
+{
+ "goal": "InvoiceFlow รอบที่ 2: แก้ข้อบกพร่องที่ยังค้างจากการสำรวจ D1 (EXP-01 ถึง EXP-06) เพิ่มเทสต์ที่ขาด และตรวจไขว้ Test Plan ต่างค่าย โดยเว็บรุ่นแรกทำงานและผ่านเทสต์เดิมอยู่แล้ว",
+ "name": "invoiceflow-r2",
+ "blocks": [
+  {
+   "id": "B01",
+   "title": "สรุปรายการงานค้างจากการสำรวจ D1",
+   "size": "S",
+   "depends_on": [],
+   "skill": "cyolo",
+   "difficulty": 1,
+   "output": "BACKLOG.md",
+   "done": "มีตาราง EXP-01 ถึง EXP-06 ครบ แต่ละแถวมีไฟล์ที่ต้องแก้และเกณฑ์ผ่านที่ทดสอบได้",
+   "detail": "อ่าน test/EXPLORATION.md หัวข้อสรุป · test/TEST-PLAN.md ข้อ 5 และโค้ดใน app/web แล้วเขียน BACKLOG.md: รหัส · อาการ · ไฟล์และฟังก์ชันที่ต้องแก้ · เกณฑ์ผ่าน · ระบุช่องว่างของเทสต์ที่ยังไม่มี TC ห้ามแก้โค้ด · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B02",
+   "title": "ตัดสินใจวิธียกเลิกและหมดอายุของเซสชัน",
+   "size": "S",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "debate",
+   "difficulty": 2,
+   "output": "decision.md",
+   "done": "เลือกวิธีเดียว บอกอายุเซสชันเป็นตัวเลข ที่เก็บข้อมูล และเหตุผล 2 ข้อ",
+   "detail": "EXP-03: ออกจากระบบแล้วคุกกี้เดิมยังใช้ได้และไม่มีวันหมดอายุ อ่าน app/web/lib/auth.js · db.js เลือกระหว่างตาราง sessions ใน PostgreSQL กับตัวเลขรุ่นเซสชันต่อผู้ใช้ในตาราง users โดยผู้ใช้เดียวเปิดหลายเบราว์เซอร์พร้อมกันได้ และการออกจากเครื่องหนึ่งไม่ควรทำให้อีกเครื่องหลุด · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B03",
+   "title": "ความลับของเซสชันไม่ใช้ค่าในซอร์ส (EXP-02)",
+   "size": "S",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "app/web/lib/config.js",
+   "done": "ไม่มีค่า secret คงที่ในซอร์ส และเว็บเปิดได้โดยไม่ตั้ง SESSION_SECRET",
+   "detail": "แก้ app/web/lib/config.js · app/web/lib/db.js · app/docker-compose.yml · app/.env.example: ส่ง SESSION_SECRET จาก compose ถ้าไม่ตั้ง ให้สุ่มครั้งแรกแล้วเก็บในตาราง settings เพื่อให้เซสชันอยู่ข้ามการรีสตาร์ต · export ฟังก์ชันอ่าน secret จาก db.js ให้ auth.js ใช้ (บล็อก B05 จะแก้ auth.js) · POST /api/test/reset ต้องไม่ลบ secret · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B04",
+   "title": "คืนรายการค้าง PROCESSING และตัด upstream ปลอม (EXP-01 · EXP-04)",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "review",
+   "difficulty": 3,
+   "output": "app/web/lib/dispatcher.js",
+   "done": "เริ่ม Dispatcher แล้วรายการ PROCESSING ที่ค้างจาก process ก่อนกลับเป็น QUEUED หรือ ERROR ตาม G5 · ไม่บันทึกชื่อ upstream ที่ไม่ใช่ host:port · ลำดับ G4 และ data-seq เดิมไม่เปลี่ยน",
+   "detail": "แก้เฉพาะ app/web/lib/dispatcher.js: ตอน startDispatcher ก่อนเปิด worker ให้คืนรายการ PROCESSING ที่ค้าง: attempts < 3 เป็น QUEUED · attempts = 3 เป็น ERROR พร้อมข้อความ error (มี web ตัวเดียว จึงไม่มี process อื่นถือรายการอยู่) · EXP-04: กรองค่า \"ai\" ใน X-Upstream ซึ่งเป็นชื่อกลุ่มของ NGINX · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด · พอร์ต 3430 ใน container นี้ถูกโปรเจกต์อื่นใช้อยู่: ก่อนใช้ docker compose หรือ playwright ให้ export COMPOSE_FILE=/workspace/plans/invoiceflow-r2/app/app/docker-compose.yml:/workspace/plans/invoiceflow-r2/ports.yml และ export BASE_URL=http://127.0.0.1:3441 · ห้ามแตะ container ของโปรเจกต์อื่น",
+   "timeout": 1500,
+   "worker": "yolo",
+   "max_rounds": 3
+  },
+  {
+   "id": "B05",
+   "title": "เซสชันหมดอายุและออกจากระบบแล้วใช้คุกกี้เดิมไม่ได้ (EXP-03)",
+   "size": "M",
+   "depends_on": [
+    "B02",
+    "B03"
+   ],
+   "skill": "yolo",
+   "difficulty": 3,
+   "output": "app/web/lib/auth.js",
+   "done": "คุกกี้ที่ออกจากระบบแล้วหรือเกินอายุได้ 401 · เบราว์เซอร์อื่นของผู้ใช้เดียวกันไม่หลุด",
+   "detail": "ทำตาม decision.md แก้ app/web/lib/auth.js · app/web/app/api/login/route.js · app/web/app/api/logout/route.js และเพิ่มตารางใน app/web/lib/db.js ถ้าจำเป็น · เทียบลายเซ็นด้วย timingSafeEqual · ใช้ secret จากฟังก์ชันของ B03 · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด · พอร์ต 3430 ใน container นี้ถูกโปรเจกต์อื่นใช้อยู่: ก่อนใช้ docker compose หรือ playwright ให้ export COMPOSE_FILE=/workspace/plans/invoiceflow-r2/app/app/docker-compose.yml:/workspace/plans/invoiceflow-r2/ports.yml และ export BASE_URL=http://127.0.0.1:3441 · ห้ามแตะ container ของโปรเจกต์อื่น",
+   "timeout": 1500
+  },
+  {
+   "id": "B06",
+   "title": "ตรวจ id ของรายการก่อนใช้ (EXP-05)",
+   "size": "S",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "app/web/app/api/items/[id]/override/route.js",
+   "done": "id ไม่ใช่จำนวนเต็มบวกได้ 400 · id ไม่มีอยู่ได้ 404 · QUEUED/PROCESSING ยังได้ 409",
+   "detail": "แก้ app/web/app/api/items/[id]/override/route.js (GET และ POST) และ app/web/app/api/items/[id]/image/route.js รวม id ที่เกินช่วง bigint · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B07",
+   "title": "ตรวจวันที่ของรายงาน (EXP-06)",
+   "size": "S",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "cyolo",
+   "difficulty": 2,
+   "output": "app/web/lib/report.js",
+   "done": "2026-13-45 · 2026-02-30 · 0000-00-00 ได้ 400 ทั้ง /api/report และ CSV · วันที่จริงได้ผลเดิม",
+   "detail": "เพิ่มฟังก์ชันตรวจวันจริงใน app/web/lib/report.js แล้วใช้ใน app/web/app/api/report/route.js และ app/web/app/api/report/csv/route.js · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B08",
+   "title": "conf_pct ที่ไม่ใช่ตัวเลข และ unit test การแปลงยอดเงิน (EXP-08)",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "yolo",
+   "difficulty": 2,
+   "output": "test/unit/problem.test.mjs",
+   "done": "รัน node --test test/unit ผ่านทุกข้อ · conf_pct เป็นจำนวนเต็ม 0–100 เสมอ",
+   "detail": "แก้ app/web/lib/problem.js เฉพาะ conf_pct: logprob ที่ไม่ใช่ตัวเลขจำกัดหรือเป็น null ให้ถือว่าไม่มีความมั่นใจ (conf_pct 0) · เขียน unit test ด้วย node:test ครอบคลุม toCents (\"$ 8 825,67\" · ผิดรูป) · JSON มีรั้วโค้ด · raw.text ไม่ใช่ JSON · net/vat เป็น null · gross 0 และติดลบ · ค่าขอบ R1–R4 · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500
+  },
+  {
+   "id": "B09",
+   "title": "E2E ของข้อบกพร่องที่แก้",
+   "size": "M",
+   "depends_on": [
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+   ],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "test/e2e/hardening.spec.js",
+   "done": "มี TC อย่างน้อย 1 ข้อต่อ EXP-01 ถึง EXP-06 ชื่อขึ้นต้น TC-FIX-",
+   "detail": "เขียน Playwright ตามแบบ helpers.js และ system.spec.js · TC-FIX-1 รีสตาร์ต web ขณะมี PROCESSING แล้วต้องจบครบ · TC-FIX-2 คุกกี้ที่ลงนามด้วยค่าเริ่มต้นเก่า hw-session-secret-change-me ใช้ไม่ได้ · TC-FIX-3 ออกจากระบบแล้วคุกกี้เดิมได้ 401 · TC-FIX-4 หยุด mock ทั้งสองแล้ว /telemetry ไม่มีแถว ai (เปิดกลับและรอพร้อมตอนจบ) · TC-FIX-5 id ผิด · TC-FIX-6 วันที่ผิด · ใช้คำสั่ง docker compose แบบเดียวกับ TC-FAIL-1 · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด · พอร์ต 3430 ใน container นี้ถูกโปรเจกต์อื่นใช้อยู่: ก่อนใช้ docker compose หรือ playwright ให้ export COMPOSE_FILE=/workspace/plans/invoiceflow-r2/app/app/docker-compose.yml:/workspace/plans/invoiceflow-r2/ports.yml และ export BASE_URL=http://127.0.0.1:3441 · ห้ามแตะ container ของโปรเจกต์อื่น",
+   "timeout": 1500
+  },
+  {
+   "id": "B10",
+   "title": "E2E ของช่องว่างที่รู้",
+   "size": "M",
+   "depends_on": [
+    "B01"
+   ],
+   "skill": "yolo",
+   "difficulty": 2,
+   "output": "test/e2e/gaps.spec.js",
+   "done": "มี TC-GAP-1 ถึง TC-GAP-5 และไม่ซ้ำกับ TC เดิม",
+   "detail": "เขียน Playwright ตามแบบ helpers.js: TC-GAP-1 Test API ไม่มีหรือผิด X-Test-Key ถูกปฏิเสธ · TC-GAP-2 ไฟล์ .jpg ที่เนื้อหาเป็น PDF ถูกปฏิเสธ · TC-GAP-3 แก้ผลขณะ QUEUED ได้ 409 · TC-GAP-4 เลือก report-date วันอื่นแล้วได้ 0 รายการ · TC-GAP-5 fail 1 ครั้งหรือกรณีที่ mock รองรับใกล้เคียงที่สุดของ G5 (อ่าน app/mock-ai/server.js ก่อน ถ้าทำไม่ได้ให้ทดสอบประวัติ GET override แทน) · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด · พอร์ต 3430 ใน container นี้ถูกโปรเจกต์อื่นใช้อยู่: ก่อนใช้ docker compose หรือ playwright ให้ export COMPOSE_FILE=/workspace/plans/invoiceflow-r2/app/app/docker-compose.yml:/workspace/plans/invoiceflow-r2/ports.yml และ export BASE_URL=http://127.0.0.1:3441 · ห้ามแตะ container ของโปรเจกต์อื่น",
+   "timeout": 1500
+  },
+  {
+   "id": "B11",
+   "title": "ปรับ Test Plan และตรวจไขว้ต่างค่าย (D3)",
+   "size": "M",
+   "depends_on": [
+    "B09",
+    "B10"
+   ],
+   "skill": "review",
+   "difficulty": 3,
+   "output": "test/TEST-PLAN.md",
+   "done": "TC-FIX และ TC-GAP ทุกข้ออยู่ในแผนพร้อมขั้นตอน ผลที่คาดหวัง และรหัส FR/BR · ทุก FR และ BR มี TC · ค่าขอบถูกต้องตาม REQUIREMENTS · ไม่อ้างผลที่ยังไม่ได้รัน",
+   "detail": "ผู้ทำแก้ test/TEST-PLAN.md เท่านั้น ผู้ตรวจอ่านทั้งแผนเทียบ docs/REQUIREMENTS.md และไฟล์ spec แล้วให้ระดับ สูง/กลาง/ต่ำ ทุกข้อ · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด",
+   "timeout": 1500,
+   "worker": "yolo",
+   "max_rounds": 3
+  },
+  {
+   "id": "B12",
+   "title": "รวม เปิดระบบ และรันเทสต์ทั้งหมด",
+   "size": "L",
+   "depends_on": [
+    "B08",
+    "B11"
+   ],
+   "skill": "cyolo",
+   "difficulty": 3,
+   "output": "TEST-RUN.md",
+   "done": "TEST-RUN.md มีผลจริงของ unit test · Playwright BUG_MODE=0 และ BUG_MODE=1 พร้อมจำนวนผ่าน/ล้มและสาเหตุของทุกข้อที่ล้ม",
+   "detail": "docker ใช้ได้ใน container นี้ (Docker-in-Docker) · cd app && cp .env.example .env && docker compose up -d --build · cd test/e2e && npm ci && npx playwright test (ถ้าเบราว์เซอร์ไม่ตรงรุ่นใช้ npx playwright install chromium) · แก้โค้ดหรือ spec ใหม่ที่ผิดได้ แต่ห้ามแก้ผลหรือข้ามเทสต์ · จบแล้ว docker compose down ของโปรเจกต์นี้เท่านั้น · ถ้ารันไม่ได้ให้เขียนตามจริง · ข้อจำกัด: ห้ามเปลี่ยนกติกา R1–R4 · G1–G12 · data-testid · ข้อความ API ที่เทสต์เดิมใช้ · พฤติกรรม BUG_MODE · ห้ามแก้ไฟล์ใน test/e2e/rules.spec.js และ test/e2e/system.spec.js เว็บต้องเปิดได้ด้วย cp .env.example .env แล้ว docker compose up -d --build โดยไม่แก้ไฟล์ใด · พอร์ต 3430 ใน container นี้ถูกโปรเจกต์อื่นใช้อยู่: ก่อนใช้ docker compose หรือ playwright ให้ export COMPOSE_FILE=/workspace/plans/invoiceflow-r2/app/app/docker-compose.yml:/workspace/plans/invoiceflow-r2/ports.yml และ export BASE_URL=http://127.0.0.1:3441 · ห้ามแตะ container ของโปรเจกต์อื่น",
+   "timeout": 3000,
+   "exclusive": true
+  }
+ ]
+}
