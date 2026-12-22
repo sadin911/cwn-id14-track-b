@@ -10,9 +10,9 @@
 | เครื่องมือ | Playwright (`@playwright/test`) · `workers=1` · `retries=0` |
 | Test Case ทั้งหมด | 61 (`rules.spec.js` 17 · `system.spec.js` 33 · `hardening.spec.js` 6 · `gaps.spec.js` 5) |
 | **ผ่าน / ไม่ผ่าน** | **61 / 0** (ผ่าน 100%) · รันบนเครื่องโฮสต์ |
-| เวลารันรอบที่ผ่านครบ | 3.1 นาที (รวมวิดีโอทุกข้อ · เริ่ม 2026-12-22T02:53:49Z · ล็อกรายข้อ [`HOST-RUN.log`](../HOST-RUN.log)) |
+| เวลารันรอบที่ผ่านครบ | 3.1 นาที (รวมวิดีโอทุกข้อ · เริ่ม 2026-12-22T04:59:12Z · ล็อกรายข้อ [`HOST-RUN.log`](../HOST-RUN.log)) |
 | หลักฐาน | GIF 61 ไฟล์ `hw/evidence/gif/TC-*.gif` จากการรันรอบเดียวกับล็อก |
-| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 57 · 3.2 นาที) |
+| ผลการรันกับ `BUG_MODE=1` | ดู [BUG-HUNT.md](BUG-HUNT.md) (ล้ม 4 ข้อ ผ่าน 57 · 3.3 นาที) |
 
 หมายเหตุ: ไฟล์นี้ไม่มีเวลาต่อ Test Case เพราะบันทึกเฉพาะสรุปรวม
 
@@ -70,7 +70,7 @@
 | 48 | TC-G12-4 | admin1: /results /report → /login · API 403 · ไม่ล็อกอิน: หน้า → /login · API 8 เส้น → 401 | PASS | [evidence/gif/TC-G12-4.gif](../evidence/gif/TC-G12-4.gif) |
 | 49 | TC-LB-1 | ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่ | PASS | [evidence/gif/TC-LB-1.gif](../evidence/gif/TC-LB-1.gif) |
 | 50 | TC-FAIL-1 | หยุด mock-ai-1 → รอ 10 วินาที → ส่ง 20 รายการ ได้ผลสุดท้ายไม่ใช่ ERROR ครบ | PASS | [evidence/gif/TC-FAIL-1.gif](../evidence/gif/TC-FAIL-1.gif) |
-| 51 | TC-FIX-1 | EXP-01 · รีสตาร์ต `web` ขณะมี `PROCESSING` → กลับเข้าคิวจนจบ · ครบ 3 ครั้งเป็น `ERROR` | PASS | [evidence/gif/TC-FIX-1.gif](../evidence/gif/TC-FIX-1.gif) |
+| 51 | TC-FIX-1 | EXP-01 · รีสตาร์ต `web` ขณะมี `PROCESSING` → กลับเข้าคิวจนจบ · ครบ 3 ครั้งเป็น `ERROR` (ตรวจสถานะและ `attempts` รายแถว) | PASS | [evidence/gif/TC-FIX-1.gif](../evidence/gif/TC-FIX-1.gif) |
 | 52 | TC-FIX-2 | EXP-02 · คุกกี้ของเซสชันจริงที่ลงนามด้วย secret เก่าในซอร์ส → 401 | PASS | [evidence/gif/TC-FIX-2.gif](../evidence/gif/TC-FIX-2.gif) |
 | 53 | TC-FIX-3 | EXP-03 · อายุคุกกี้ 8 ชม. · ออกจากระบบแล้วคุกกี้เดิม → 401 · เซสชันหมดอายุใน DB → 401 · เบราว์เซอร์ที่ 2 ไม่หลุด | PASS | [evidence/gif/TC-FIX-3.gif](../evidence/gif/TC-FIX-3.gif) |
 | 54 | TC-FIX-4 | EXP-04 · upstream ล้มทั้งคู่ `/telemetry` ไม่มีแถว `ai` | PASS | [evidence/gif/TC-FIX-4.gif](../evidence/gif/TC-FIX-4.gif) |

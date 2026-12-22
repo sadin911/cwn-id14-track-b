@@ -1,10 +1,10 @@
 # ชุดทดสอบ 61 ข้อ · BUG_MODE=1 · 2026-12-22
-  ✘  14 rules.spec.js:18:3 › TC-R1-3 D=2 (เกิน) · n10000_v700_g10702_m0 → ALERT (2.6s)
-  ✘  15 rules.spec.js:18:3 › TC-R1-4 D=2 (ขาด) · n10000_v700_g10698_m0 → ALERT (2.6s)
-  ✘  17 rules.spec.js:18:3 › TC-R2-2 gross=1,000,000 พอดี · n934579_v65421_g1000000_m0 → WARN (2.6s)
+  ✘  14 rules.spec.js:18:3 › TC-R1-3 D=2 (เกิน) · n10000_v700_g10702_m0 → ALERT (2.7s)
+  ✘  15 rules.spec.js:18:3 › TC-R1-4 D=2 (ขาด) · n10000_v700_g10698_m0 → ALERT (2.7s)
+  ✘  17 rules.spec.js:18:3 › TC-R2-2 gross=1,000,000 พอดี · n934579_v65421_g1000000_m0 → WARN (2.7s)
   ✘  40 system.spec.js:67:1 › TC-G3-2 ชุดด่วน 6 รูปปฏิเสธทั้งชุด (6.8s)
   4 failed
-  57 passed (3.2m)
+  57 passed (3.3m)
 
   ✘   3 TC-R1-3 D=2 (เกิน) · n10000_v700_g10702_m0 → ALERT (2.6s)
   ✘   4 TC-R1-4 D=2 (ขาด) · n10000_v700_g10698_m0 → ALERT (2.7s)
