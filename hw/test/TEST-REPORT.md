@@ -71,6 +71,16 @@
 | 49 | TC-LB-1 | ส่ง 30 รายการ → upstream 2 แถว data-count>0 ทั้งคู่ และ nginx_access.log มี upstream 2 ที่อยู่ | PASS | [evidence/gif/TC-LB-1.gif](../evidence/gif/TC-LB-1.gif) |
 | 50 | TC-FAIL-1 | หยุด mock-ai-1 → รอ 10 วินาที → ส่ง 20 รายการ ได้ผลสุดท้ายไม่ใช่ ERROR ครบ | PASS | [evidence/gif/TC-FAIL-1.gif](../evidence/gif/TC-FAIL-1.gif) |
 
+### 2.1 Test Case โหมด GPU (รันนอกชุด Playwright · ไม่นับรวมใน 50 ข้อ)
+
+| TC | ส่วน | ผลที่ได้ | ผล | หลักฐาน |
+|---|---|---|---|---|
+| TC-GPU-1 | (ก) บนเครื่องเช่า `67166693` · 2026-12-21 19:30 UTC | 10/10 รายการ HTTP 200 จาก `8001` และ `8002` · `build-stamp` = `hw-14b-xijki3 · gpu · 7fa39b5 · 2026-12-21T19:30:56.362Z · instance 67166693` | PASS | [gpu-e2e.gif](../evidence/gif/gpu-e2e.gif) · [E2E.md](../results/deploy/E2E.md) |
+| TC-GPU-1 | (ข) ในเครื่องเรา · 2026-12-22 01:57 UTC | ไม่ตั้ง `SEED_PASSWORD`: `users` 0 แถว · ตั้งแล้วเปิดใหม่: 4 แถว | PASS | รันด้วยมือ ไม่มี GIF |
+| TC-GPU-1 | (ค) ในเครื่องเรา · 2026-12-22 01:57 UTC | `/predict` ผ่าน NGINX: ไม่มี key 401 · key ผิด 401 · key ถูก 200 | PASS | รันด้วยมือ ไม่มี GIF |
+
+ส่วน (ข) และ (ค) ใช้ `docker compose` โครงการแยกจาก commit `51b9ec3` โดย upstream ยังเป็น `mock-ai` จึงพิสูจน์เฉพาะการตั้งค่าของเว็บและ NGINX
+
 ## 3. ข้อบกพร่องที่พบระหว่างการรัน (Defect table)
 
 ระหว่างพัฒนาชุดทดสอบมีเหตุที่ทำให้ Test Case ล้มหรือผลไม่ตรง 6 เรื่อง ทุกเรื่องแก้แล้ว และรอบสุดท้ายผ่านครบ 50 ข้อ · จัดประเภทตามระยะ D4: **เว็บผิด** (บั๊กหรือช่องโหว่ของเว็บ/คอนฟิก) · **แผนผิด** (Test Plan/ข้อมูลที่คาดหวังผิด) · **สคริปต์ผิด** (สคริปต์ Playwright ผิด)
@@ -92,7 +102,7 @@
 
 ## 4. สิ่งที่รายงานนี้ไม่ได้ครอบคลุม
 
-- NFR-01 ถึง NFR-06 (`acc_all` · p95 `ttft_ms` · p5 `speed_tps` · error rate · เงื่อนไขการวัด) และ NFR-13 ต้องวัดบน GPU ในระยะ M/C ยังไม่ได้ทำ
+- NFR-01 ถึง NFR-06 (`acc_all` · p95 `ttft_ms` · p5 `speed_tps` · error rate · เงื่อนไขการวัด) และ NFR-13 วัดบน GPU แยกจากรายงานนี้ ผลอยู่ใน `results/serving/SERVING.md` และ `results/train/COMPARE.md`
 - ค่าขอบของกติกากลางครบแล้ว (เติมในรอบ D3) · R4 `gross_c` = 0 / ติดลบ ทดสอบได้เฉพาะระดับฟังก์ชัน (TC-R4-4) เพราะ mock ส่งค่านี้ไม่ได้ · ดู [TEST-PLAN §5](TEST-PLAN.md)
 - การแปลงยอดเงินรูปแบบอื่นนอกจาก `$ N,NN` และคำตอบของโมเดลที่ผิดรูป ยังไม่มี TC
 - ผลการสำรวจ (D1) อยู่ใน [EXPLORATION.md](EXPLORATION.md) · ผลตรวจไขว้แผน (D3) อยู่ใน [PLAN-REVIEW.md](PLAN-REVIEW.md) · ข้อรุนแรงกลาง/ต่ำของ D3 ที่ยังไม่แก้ดูในไฟล์นั้น

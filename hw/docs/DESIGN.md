@@ -17,7 +17,7 @@ flowchart LR
         M0["mock-ai-0 :8000"]
         M1["mock-ai-1 :8000"]
     end
-    subgraph Rented["เครื่องเช่า 1 โหนด × 2 GPU (โหมด GPU · ยังไม่ได้ทำ)"]
+    subgraph Rented["เครื่องเช่า 1 โหนด × 2 GPU (โหมด GPU · แบบที่ 3)"]
         RN["NGINX :8080"]
         G0["GPU 0 · vLLM replica :8001"]
         G1["GPU 1 · vLLM replica :8002"]

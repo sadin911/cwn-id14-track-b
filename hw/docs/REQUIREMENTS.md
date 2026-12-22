@@ -31,7 +31,7 @@
 | FR-22 | โหมดจำลอง: `mock-ai-0/1` ตอบจากชื่อไฟล์ `n<net_c>_v<vat_c>_g<gross_c>_m<M>` (ไม่ตรง = `n10000_v700_g10700_m0`) · `g0` = `gross` เป็น `null` · `poison` → HTTP 500 เสมอ · `fail2` → 500 ใน 2 ครั้งแรก | US-17 · US-18 |
 | FR-23 | NGINX โหมดจำลอง `least_conn` + `zone` + Passive Failover + `proxy_buffering off` + ตรวจ API key + `log_format hw` + header `X-Request-Id` / `X-Upstream` | US-22 · US-23 |
 | FR-24 | โหมด `BUG_MODE=1` ทำให้กติกาผิด 3 ข้อ (R1 · R2 · G3) ที่ค่าขอบ เพื่อใช้ทดสอบชุดทดสอบ (ดู [BUGS-SECRET.md](BUGS-SECRET.md)) | ข้อกำหนดโจทย์กลาง (A4/D5) |
-| FR-25 | โหมด GPU (`AI_MODE=gpu`): อ่าน `AI_BASE_URL` · `AI_API_KEY` จาก `.env` · ไม่สร้างบัญชีถ้าไม่ตั้ง `SEED_PASSWORD` · `build-stamp` แสดง instance id | US-22 · US-23 (ยังไม่ได้ทำบนเครื่องจริง) |
+| FR-25 | โหมด GPU (`AI_MODE=gpu`): อ่าน `AI_BASE_URL` · `AI_API_KEY` จาก `.env` · ไม่สร้างบัญชีถ้าไม่ตั้ง `SEED_PASSWORD` · `build-stamp` แสดง instance id | US-22 · US-23 (ตรวจด้วย TC-GPU-1) |
 
 ## 2. Business Rules (BR) พร้อมค่าขอบ
 
@@ -70,23 +70,23 @@ D = |`net_c` + `vat_c` − `gross_c`| (คิดเฉพาะเมื่อ�
 
 | รหัส | หมวด | ข้อกำหนด (ตัวเลข) | วิธีตรวจ / ขอบเขต | ที่มา (US) |
 |---|---|---|---|---|
-| NFR-01 | คุณภาพโมเดล | `acc_all` ของโมเดลที่เทรนบนชุดวัดผลลับ **100 ใบ** ≥ **80.0** (ถูกครบ 3 ช่อง `invoice_no` · `invoice_date` · `gross_c` อย่างน้อย 80 ใบ) | ระยะ C2 บน GPU — **ยังไม่ได้ทำ** ไม่มีผลวัด | US-20 |
-| NFR-02 | คุณภาพเทียบ Baseline | `acc_all` ของโมเดลที่เทรน − ของ Baseline (โมเดลตั้งต้นเดียวกันไม่ใส่ adapter) ≥ **5.0** จุดร้อยละ · เทรนช่วง `train` ≤ 60 นาที | ระยะ M/C บน GPU — **ยังไม่ได้ทำ** | US-20 |
-| NFR-03 | ความเร็วเริ่มตอบ | p95 ของ `ttft_ms` ≤ **3,000 ms** (nearest-rank บนคำขอที่สำเร็จ · ผ่าน NGINX 127.0.0.1:8080) | ระยะ C3 บน GPU — **ยังไม่ได้ทำ** | US-21 |
-| NFR-04 | ความเร็วทยอยตอบ | p5 ของ `speed_tps` ≥ **15.0** token/วินาที โดย `speed_tps` = (`completion_tokens` − 1) ÷ max(`t_end` − `t_first`, 0.001) | ระยะ C3 บน GPU — **ยังไม่ได้ทำ** | US-21 |
-| NFR-05 | อัตราล้มเหลว | error rate < **1%** ต่อขั้นโหลด (HTTP ไม่ใช่ 200 · timeout · สตรีมขาดก่อน `[DONE]` · `completion_tokens` < 2) | ระยะ C3 บน GPU — **ยังไม่ได้ทำ** | US-21 |
-| NFR-06 | เงื่อนไขการวัดคงที่ | `max_tokens` = **256** · `temperature` = 0 · `stream: true` ตอนวัด Serving · system prompt · `image_size` ชุดเดียวกันทั้งเทรน วัดคุณภาพ และ Serving · Baseline ใช้ค่าเดียวกันผ่าน vLLM + NGINX | ระยะ M/C — **ยังไม่ได้ทำ** (`results/train/prompt.md` ยังไม่มี) | US-20 · US-21 |
+| NFR-01 | คุณภาพโมเดล | `acc_all` ของโมเดลที่เทรนบนชุดวัดผลลับ **26 ใบ** ≥ **80.0** (ถูกครบ 3 ช่อง `invoice_no` · `invoice_date` · `gross_c` อย่างน้อย 21 ใบ = 80.8%) | วัดบน GPU แล้ว: validation 50 ใบได้ 96.0 · ค่าบนชุดลับรอผู้สอนแจ้ง | US-20 |
+| NFR-02 | คุณภาพเทียบ Baseline | `acc_all` ของโมเดลที่เทรน − ของ Baseline (โมเดลตั้งต้นเดียวกันไม่ใส่ adapter) ≥ **5.0** จุดร้อยละ · เทรนช่วง `train` ≤ 60 นาที | วัดบน GPU แล้ว: ดีกว่า Baseline 0.0 จุด (**ไม่ผ่าน**) · ช่วง `train` 40.1 นาที | US-20 |
+| NFR-03 | ความเร็วเริ่มตอบ | p95 ของ `ttft_ms` ≤ **3,000 ms** (nearest-rank บนคำขอที่สำเร็จ · ผ่าน NGINX 127.0.0.1:8080) | วัดบน GPU แล้ว: c3 ที่ 128 ผู้ใช้ 1,121 ms | US-21 |
+| NFR-04 | ความเร็วทยอยตอบ | p5 ของ `speed_tps` ≥ **15.0** token/วินาที โดย `speed_tps` = (`completion_tokens` − 1) ÷ max(`t_end` − `t_first`, 0.001) | วัดบน GPU แล้ว: c3 ที่ 128 ผู้ใช้ 23.971 | US-21 |
+| NFR-05 | อัตราล้มเหลว | error rate < **1%** ต่อขั้นโหลด (HTTP ไม่ใช่ 200 · timeout · สตรีมขาดก่อน `[DONE]` · `completion_tokens` < 2) | วัดบน GPU แล้ว: c3 ที่ 128 ผู้ใช้ 0% | US-21 |
+| NFR-06 | เงื่อนไขการวัดคงที่ | `max_tokens` = **256** · `temperature` = 0 · `stream: true` ตอนวัด Serving · system prompt · `image_size` ชุดเดียวกันทั้งเทรน วัดคุณภาพ และ Serving · Baseline ใช้ค่าเดียวกันผ่าน vLLM + NGINX | ใช้ตามนี้ในการรันจริง ดู `results/train/prompt.md` และ `results/train/COMPARE.md` | US-20 · US-21 |
 | NFR-07 | การเปิดระบบ | หลัง `docker compose up -d --build` `GET /api/health` ตอบ 200 `{"status":"ok"}` ภายใน **600 วินาที** โดยไม่แก้ไฟล์ใด | ตรวจทางอ้อม (ชุดทดสอบรันได้หลังเปิดระบบ) · ไม่ได้จับเวลา | FR-21 |
 | NFR-08 | ปริมาณงาน | ชุด **30** รายการได้สถานะสุดท้ายครบภายใน **60 วินาที** (โหมดจำลอง · `MOCK_DELAY_MS=200` · Dispatcher 8 worker) | TC-G1-1 (รอด้วย timeout 90 วินาที ไม่ได้ยืนยัน 60 วินาทีเป๊ะ) | US-02 · US-21 |
-| NFR-09 | ความทนทาน / Failover | โหมดจำลอง: หยุด `mock-ai-1` 10 วินาที แล้วส่ง 20 รายการ ได้ `ERROR` = **0** · โหมด GPU: error ช่วง [40, 90) วินาทีของการทดสอบ Failover = **0** (หยุดกลุ่ม GPU 1 ที่วินาที 30 ± 2) | TC-FAIL-1 (จำลอง) · ระยะ C4 (GPU ยังไม่ได้ทำ) | US-23 |
-| NFR-10 | ความปลอดภัยและความเป็นส่วนตัว | ทุกคำขอ `/predict` ต้องมี API key (`Authorization: Bearer`) ไม่ตรง → 401 · key อยู่ใน `.env` ไม่ commit ไม่ฝังโค้ด · ชุดวัดผลลับ **อ่านบนเครื่องเช่าเท่านั้น ห้ามส่ง OCR/บริการภายนอก** · ภาพหน้าจอ/วิดีโอหลักฐานเบลอ key อีเมล ยอดเงิน · รหัสผ่านเก็บแบบ scrypt + salt · cookie เซสชันลงนาม HMAC-SHA256 · API ทดสอบใช้ได้เมื่อ `ENABLE_TEST_API=1` และมี `X-Test-Key` | ตรวจจากโค้ด/กระบวนการ · TC-AUTH-1 · TC-G12-1 (ไม่มี TC ตรวจ 401 ของ NGINX โดยตรง) | US-01 · US-11 · US-22 |
+| NFR-09 | ความทนทาน / Failover | โหมดจำลอง: หยุด `mock-ai-1` 10 วินาที แล้วส่ง 20 รายการ ได้ `ERROR` = **0** · โหมด GPU: error ช่วง [40, 90) วินาทีของการทดสอบ Failover = **0** (หยุดกลุ่ม GPU 1 ที่วินาที 30 ± 2) | TC-FAIL-1 (จำลอง) · โหมด GPU error ช่วง [40, 90) = 0 (ผ่าน) | US-23 |
+| NFR-10 | ความปลอดภัยและความเป็นส่วนตัว | ทุกคำขอ `/predict` ต้องมี API key (`Authorization: Bearer`) ไม่ตรง → 401 · key อยู่ใน `.env` ไม่ commit ไม่ฝังโค้ด · ชุดวัดผลลับ **อ่านบนเครื่องเช่าเท่านั้น ห้ามส่ง OCR/บริการภายนอก** · ภาพหน้าจอ/วิดีโอหลักฐานเบลอ key อีเมล ยอดเงิน · รหัสผ่านเก็บแบบ scrypt + salt · cookie เซสชันลงนาม HMAC-SHA256 · API ทดสอบใช้ได้เมื่อ `ENABLE_TEST_API=1` และมี `X-Test-Key` | ตรวจจากโค้ด/กระบวนการ · TC-AUTH-1 · TC-G12-1 · TC-GPU-1 (401 ของ NGINX) | US-01 · US-11 · US-22 |
 | NFR-11 | Timeout | คำขอไป NGINX รอไม่เกิน **60 วินาที** (`AbortSignal.timeout(60000)`) เกินนับเป็นล้มเหลวตาม G5 | ตรวจจากโค้ด (ไม่มี TC จำลอง timeout) | US-17 |
 | NFR-12 | ความถูกต้องของตัวเลข | ยอดเงินเป็นจำนวนเต็มเซนต์ · D คำนวณด้วยจำนวนเต็ม · อัตราปกติเทียบด้วยค่า ×10 (`floor((ok×2000 + d) ÷ (2d))`) · นับตัวอักษรแบบ Unicode code point หลังตัดช่องว่างหัวท้าย · ปัดครึ่งขึ้น | TC-R1-* · TC-G8-1 · TC-G9/G10 | US-05 · US-10 · US-12 · US-13 · US-18 |
-| NFR-13 | ทรัพยากร GPU | เช่า **1 เครื่อง GPU รุ่นเดียวกัน 2 ใบ** VRAM ใบละ ≥ **24 GB** · เช่าต่อเนื่อง 1 ครั้ง ตั้งแต่ฝึกจนวัด Serving จบ · เทรนช่วง `train` ≤ **60 นาที** · เก็บผลแล้วลบเครื่อง | ระยะ M/C/E — **ยังไม่ได้ทำ** | US-23 |
+| NFR-13 | ทรัพยากร GPU | เช่า **1 เครื่อง GPU รุ่นเดียวกัน 2 ใบ** VRAM ใบละ ≥ **24 GB** · เช่าต่อเนื่อง 1 ครั้ง ตั้งแต่ฝึกจนวัด Serving จบ · เทรนช่วง `train` ≤ **60 นาที** · เก็บผลแล้วลบเครื่อง | ทำแล้ว: instance `67166693` 2× RTX 3090 · ช่วง `train` 40.1 นาที · ลบเครื่องแล้ว (`results/cost.md`) | US-23 |
 | NFR-14 | ตรวจสอบย้อนหลัง | ทุกรายการเก็บ `request_id` และ `upstream` จาก header ของ NGINX · ล็อกที่ `hw/app/logs/nginx_access.log` รูปแบบ `$request_id\|$msec\|$upstream_addr\|$upstream_response_time\|$request_time\|$status\|$request_method\|$uri\|<tag>` | TC-LB-1 อ่านล็อกจริง | US-23 · US-24 |
 | NFR-15 | ความจุหน้าแสดงผล | `/results` แสดง ≥ **300** แถวในหน้าเดียว ไม่แบ่งหน้า (โค้ดจำกัดที่ 1,000 แถว) | TC-G6-1 ทำคิว 200 รายการ แต่ไม่ได้ตรวจจำนวนแถวที่แสดง · TC-G10-1 seed 134 รายการ | US-02 |
 
-หมายเหตุ: NFR-01 ถึง NFR-06 และ NFR-13 เป็นตัวเลขที่ต้องพิสูจน์บน GPU จริงในระยะ M/C ซึ่ง **ยังไม่ได้ทำ** ไฟล์นี้บันทึกเฉพาะเกณฑ์ ไม่มีผลวัดใดๆ
+หมายเหตุ: NFR-01 ถึง NFR-06 และ NFR-13 วัดหรือดำเนินการบน GPU จริงแล้ว รายละเอียดอยู่ใน `results/serving/SERVING.md` · `results/train/COMPARE.md` · `results/cost.md`
 
 ## 4. ตาราง User Story → Requirement
 

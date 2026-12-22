@@ -71,4 +71,6 @@
 
 ## หลักฐาน
 
-`loadgen_raw.jsonl` · `nginx_access.log` · `nginx_error.log` · `nginx.conf` · `nginx_c1.conf` · `nginx_c2.conf` · `failover_timeline.json` · `summary.json` · `evidence/gif/gpu-load.gif` · `evidence/gif/gpu-failover.gif`
+`loadgen_raw.jsonl` · `nginx_access.log` · `nginx_error.log` · `nginx.conf` · `nginx_c1.conf` · `nginx_c2.conf` · `failover_timeline.json` · `summary.json` · `summary_load.json` · `evidence/gif/gpu-load.gif` · `evidence/gif/gpu-failover.gif`
+
+**`summary.json` สร้างใหม่หลังรัน:** sha256 จึงไม่ตรงกับ heartbeat · ที่เปลี่ยนคือชื่อคีย์ (`p95_ttft_ms` → `ttft_p95_ms` · `p5_speed_tps` → `speed_p5_tps`) และการนับ error ของ failover ตามช่วงเวลาในข้อกำหนด · คำนวณจาก `loadgen_raw.jsonl` เดิมที่ไม่ได้แก้ · ไฟล์ `summary_load.json` คือสรุปช่วง `load` ฉบับตอนรันจริง sha256 `a2ecf90a9dd15a9d9b408961b5be3ab6944d02168596bb8e847dc3501353bc81` ตรงกับ heartbeat
